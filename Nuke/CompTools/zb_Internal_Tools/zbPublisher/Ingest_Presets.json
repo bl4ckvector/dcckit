@@ -1,0 +1,25 @@
+{
+    "Ingest_Presets": {
+        "Original Plate": {
+            "Comment": "Original plate from vendor inbox",
+            "destination": "{shotPath}/publish/plates/original",
+            "type": "hardLink"
+        },
+        "Roto": {
+            "Comment": "test",
+            "destination": "{shotPath}/publish/comp/roto",
+            "subType": [
+                "Char",
+                "Prop",
+                "Bgnd",
+                "Crwd",
+                "Elmt"
+            ],
+            "subName": "Raaka",
+            "subLayer": "010",
+            "fileName": "ROTO_{seq}_{shot}_{subType}{subName}L{subLayer}_{version}",
+            "foldName": "ROTO_{seq}_{shot}_{subType}{subName}L{subLayer}_{version}",
+            "type": "copy"
+        }
+    }
+}

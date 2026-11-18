@@ -1,0 +1,7 @@
+# PySide6 < 6.9 ships MSVCP140.dll 14.29, which Nuitka bundles next to
+# OpenImageIO and which segfaults on the first conversion. 6.9.1 ships 14.39
+# and matches the studio python. See check_build_env.py.
+PySide6>=6.9.1
+numpy
+OpenImageIO
+nuitka

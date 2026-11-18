@@ -1,0 +1,20 @@
+TimeWarp {
+ time ""
+ filter none
+ name TimeWarp_24fps
+ addUserKnob {20 fps l 24FPS}
+ addUserKnob {3 firstFrame l "Frame Range"}
+ firstFrame 1001
+ addUserKnob {3 lastFrame l "" -STARTLINE}
+ lastFrame 1100
+ addUserKnob {3 InputFPS l "Input FPS" -STARTLINE}
+ addUserKnob {3 speed l Speed}
+ speed {{InputFPS/24}}
+ addUserKnob {3 frameStartAfter l After}
+ frameStartAfter {{firstFrame}}
+ addUserKnob {3 frameLastAfter l "" -STARTLINE}
+ frameLastAfter {{floor((lastFrame-firstFrame)/speed)+firstFrame}}
+ addUserKnob {3 devidend l + -STARTLINE}
+ devidend {{lastFrame-(((floor((lastFrame-firstFrame)/speed))*speed)+firstFrame)}}
+ addUserKnob {22 Timeclip -STARTLINE T "def createTimeClip():\n    node = nuke.thisNode()\n\n    first = int(node\[\"frameStartAfter\"].value())\n    last = int(node\[\"frameLastAfter\"].value())\n\n    if node\[\"devidend\"].value() > 0.0001:\n        last += 1\n\n    speed = node\[\"speed\"].value()\n    orig_first = node\[\"firstFrame\"].value()\n\n    lookup_knob = node\[\"lookup\"]\n    lookup_knob.clearAnimated()\n    lookup_knob.setAnimated()\n\n    for f in range(first, last + 1):\n        val = orig_first + (f - first) * speed\n        lookup_knob.setValueAt(val, f)\n\n    anim = lookup_knob.animation(0)\n    if anim:\n        for k in anim.keys():\n            k.interpolation = nuke.LINEAR\n\n    for n in nuke.allNodes():\n        n\[\"selected\"].setValue(False)\n    node\[\"selected\"].setValue(True)\n\n    tc = nuke.createNode(\"TimeClip\", inpanel=False)\n    tc\[\"first\"].setValue(first)\n    tc\[\"last\"].setValue(last)\n    tc\[\"origfirst\"].setValue(first)\n    tc\[\"origlast\"].setValue(last)\n    tc\[\"origset\"].setValue(True)\n\ncreateTimeClip()"}
+}

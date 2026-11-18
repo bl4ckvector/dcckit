@@ -30,6 +30,7 @@ _DEFAULT_SHELVES: Dict[str, str] = {
     "QubeX": "qubeX",
     "LayX": "layX",
     "AnimX": "animX",
+    "CrowdX": "crowdX",
 }
 
 #: Department (ShotGrid Step code, lowercased) -> tools whose shelf it gets. A
@@ -43,6 +44,8 @@ _DEFAULT_DEPARTMENTS: Dict[str, Tuple[str, ...]] = {
     "layout": ("LayX", "AnimX"),
     "matchmove": ("LayX", "AnimX"),
     "animation": ("AnimX",),
+    "crowd": ("CrowdX",),
+    "cfx": ("CrowdX",),
 }
 
 # optionVars Maya keeps per shelf slot, 1-based: shelfName1, shelfFile1, ...

@@ -1,5 +1,5 @@
 {
-  "_comment": "DCCKIT tool registry. The Maya loader (Maya/PipelineTools.py) is data-driven off this file: a tool is a 'tools' entry plus its folder under {DCCKIT_ROOT}/{dcc}/. 'maya_load' tells the loader how to boot a Maya tool (shelf + hot-reload); omit or null the shelf for a menu-launched tool.",
+  "_comment": "DCCKIT tool registry. The Maya loader (Maya/PipelineTools.py) is data-driven off this file: a Maya tool's KEY is its folder name under {DCCKIT_ROOT}/Maya/, and 'maya_load' tells the loader how to boot it (shelf + hot-reload; null shelf = a menu-launched / importable-only tool). Houdini tools auto-discover via HOUDINI_PATH and Nuke tools via the NUKE_PATH dispatcher, so their entries are registry metadata only ('folder' is the on-disk name).",
   "_format_version": "2.0",
   "repo": "DCCKIT",
   "renamed_from": "PIPELINETOOLS",
@@ -7,71 +7,96 @@
 
   "tools": {
     "RigX": {
-      "version": "2.2.0", "dcc": "Maya",
-      "description": "Professional rigging pipeline for Maya",
-      "src_path": "Maya/RigX/src", "entry_module": "rigging_pipeline",
-      "dependencies": ["common_utils"],
+      "version": "2.2.0", "dcc": "Maya", "description": "Rigging pipeline for Maya",
+      "src_path": "Maya/RigX/src", "entry_module": "rigging_pipeline", "dependencies": ["common_utils"],
       "maya_load": {"shelf": "config/shelves/shelf_RigX.mel", "reload": "rigging_pipeline.bootstrap:reload_all"}
     },
     "QubeX": {
-      "version": "1.2.0", "dcc": "Maya",
-      "description": "Professional modeling pipeline for Maya",
-      "src_path": "Maya/QubeX/src", "entry_module": "model_pipeline",
-      "dependencies": ["common_utils"],
+      "version": "1.2.0", "dcc": "Maya", "description": "Modeling pipeline for Maya",
+      "src_path": "Maya/QubeX/src", "entry_module": "model_pipeline", "dependencies": ["common_utils"],
       "maya_load": {"shelf": "config/shelves/shelf_QubeX.mel", "reload": "model_pipeline.bootstrap:reload_all"}
     },
     "LayX": {
-      "version": "1.0.0", "dcc": "Maya",
-      "description": "Professional layout pipeline for Maya",
-      "src_path": "Maya/LayX/src", "entry_module": "lay_pipeline",
-      "dependencies": ["common_utils"],
+      "version": "1.0.0", "dcc": "Maya", "description": "Layout pipeline for Maya",
+      "src_path": "Maya/LayX/src", "entry_module": "lay_pipeline", "dependencies": ["common_utils"],
       "maya_load": {"shelf": "config/shelves/shelf_LayX.mel", "reload": "lay_pipeline.bootstrap:reload_all"}
     },
     "AnimX": {
-      "version": "1.2.0", "dcc": "Maya",
-      "description": "Professional animation pipeline for Maya",
-      "src_path": "Maya/AnimX/src", "entry_module": "anim_pipeline",
-      "dependencies": ["common_utils"],
-      "maya_load": {"shelf": "config/shelves/shelf_AnimX.mel", "reload": null}
+      "version": "1.2.0", "dcc": "Maya", "description": "Animation pipeline for Maya",
+      "src_path": "Maya/AnimX/src", "entry_module": "anim_pipeline", "dependencies": ["common_utils"],
+      "maya_load": {"shelf": "config/shelves/shelf_AnimX.mel", "reload": "anim_pipeline.bootstrap:reload_all"}
     },
-    "SkinX": {
-      "version": "1.3.0", "dcc": "Maya",
-      "description": "Joint skin weight transfer tool",
-      "src_path": "Maya/SkinX/src", "entry_module": "skin_pipeline",
-      "dependencies": ["common_utils"],
-      "maya_load": {"shelf": "config/shelves/shelf_SkinX.mel", "reload": null}
+    "CrowdX": {
+      "version": "1.0.0", "dcc": "Maya", "description": "Crowd pipeline for Maya",
+      "src_path": "Maya/CrowdX/src", "entry_module": "crowd_pipeline", "dependencies": ["common_utils"],
+      "maya_load": {"shelf": "config/shelves/shelf_CrowdX.mel", "reload": "crowd_pipeline.bootstrap:reload_all"}
     },
     "EnvX": {
-      "version": "1.1.0", "dcc": "Maya",
-      "description": "USD env assembly builder (menu-launched, no shelf)",
-      "src_path": "Maya/EnvX/src", "entry_module": "assembly_pipeline",
-      "dependencies": ["common_utils"],
+      "version": "1.1.0", "dcc": "Maya", "description": "USD env assembly builder (menu-launched)",
+      "src_path": "Maya/EnvX/src", "entry_module": "assembly_pipeline", "dependencies": ["common_utils"],
       "maya_load": {"shelf": null, "reload": null}
     },
     "Plinth": {
-      "version": "1.0.0", "dcc": "Maya",
-      "description": "Shared publish/launch base (menu-launched, no shelf)",
-      "src_path": "Maya/Plinth/src", "entry_module": "plinth",
-      "dependencies": ["common_utils"],
+      "version": "1.0.0", "dcc": "Maya", "description": "Daily / publish base (menu-launched)",
+      "src_path": "Maya/Plinth/src", "entry_module": "daily_pipeline", "dependencies": ["common_utils"],
       "maya_load": {"shelf": null, "reload": null}
     },
-    "HoudiniCommonTools": {
-      "version": "1.6.0", "dcc": "Houdini",
-      "description": "Gather + release pipeline for Houdini (HOUDINI_PATH discovery)",
-      "src_path": "Houdini/CommonTools/src",
-      "entry_modules": ["gatherUi", "releaseUi"],
-      "dependencies": ["houdini_base_ui"]
+    "ModelQC": {
+      "version": "1.1.0", "dcc": "Maya", "description": "Model quality checker (menu/QubeX-launched)",
+      "src_path": "Maya/ModelQC/src", "entry_module": "modelqc_pipeline", "dependencies": ["common_utils"],
+      "maya_load": {"shelf": null, "reload": null}
     },
+    "AnimQC": {
+      "version": "1.0.1", "dcc": "Maya", "description": "Animation quality checker (menu-launched)",
+      "src_path": "Maya/AnimQC/src", "entry_module": "animqc_pipeline", "dependencies": ["common_utils"],
+      "maya_load": {"shelf": null, "reload": null}
+    },
+    "LayoutQC": {
+      "version": "1.0.0", "dcc": "Maya", "description": "Layout quality checker (menu-launched)",
+      "src_path": "Maya/LayoutQC/src", "entry_module": "layoutqc_pipeline", "dependencies": ["common_utils"],
+      "maya_load": {"shelf": null, "reload": null}
+    },
+
+    "HoudiniCommonTools": {
+      "version": "1.6.0", "dcc": "Houdini", "folder": "CommonTools",
+      "description": "Gather + release common pipeline for Houdini",
+      "src_path": "Houdini/CommonTools/src", "dependencies": ["houdini_base_ui"]
+    },
+    "HoudiniFXTools": {
+      "version": "1.0.0", "dcc": "Houdini", "folder": "FXTools",
+      "description": "FX tools (file cache, version up) for Houdini", "src_path": "Houdini/FXTools"
+    },
+    "HoudiniCFXTools": {
+      "version": "1.0.0", "dcc": "Houdini", "folder": "CFXTools",
+      "description": "CFX tools for Houdini", "src_path": "Houdini/CFXTools"
+    },
+    "HoudiniLightingTools": {
+      "version": "1.0.0", "dcc": "Houdini", "folder": "LightingTools",
+      "description": "Lighting tools for Houdini", "src_path": "Houdini/LightingTools"
+    },
+    "HoudiniLookdevTools": {
+      "version": "1.0.0", "dcc": "Houdini", "folder": "LookdevTools",
+      "description": "Lookdev tools for Houdini", "src_path": "Houdini/LookdevTools"
+    },
+
     "NukeCommonTools": {
-      "version": "1.0.0", "dcc": "Nuke",
-      "description": "Third-party gizmos + common comp menu (NUKE_PATH dispatch)",
+      "version": "1.0.0", "dcc": "Nuke", "folder": "CommonTools",
+      "description": "Common comp menu + third-party gizmos (gizmo library deployed separately)",
       "src_path": "Nuke/CommonTools"
     },
     "NukeCompTools": {
-      "version": "1.0.0", "dcc": "Nuke",
-      "description": "Compositing tools menu (NUKE_PATH dispatch)",
-      "src_path": "Nuke/CompTools"
-    }
+      "version": "1.0.0", "dcc": "Nuke", "folder": "CompTools",
+      "description": "Compositing tools menu", "src_path": "Nuke/CompTools"
+    },
+
+    "AssetChecker":     {"version": "1.0.0", "dcc": "Standalone", "src_path": "Standalone/AssetChecker"},
+    "AssetPackager":    {"version": "1.0.0", "dcc": "Standalone", "src_path": "Standalone/AssetPackager"},
+    "FrameRangeManager":{"version": "1.0.0", "dcc": "Standalone", "src_path": "Standalone/FrameRangeManager"},
+    "FXNamingManager":  {"version": "1.0.0", "dcc": "Standalone", "src_path": "Standalone/FXNamingManager"},
+    "HeadlessLauncher": {"version": "1.0.0", "dcc": "Standalone", "folder": "Headless Launcher", "src_path": "Standalone/Headless Launcher"},
+    "SequenceRender":   {"version": "0.5.0", "dcc": "Standalone", "src_path": "Standalone/SequenceRender"},
+    "StorageManager":   {"version": "1.0.0", "dcc": "Standalone", "src_path": "Standalone/StorageManager"},
+    "TextureConverter": {"version": "1.1.0", "dcc": "Standalone", "src_path": "Standalone/TextureConverter"}
   },
 
   "shared": {
@@ -79,7 +104,9 @@
       "version": "1.0.0", "dcc": "Maya",
       "description": "Shared utilities imported by all DCCKIT Maya tools",
       "src_path": "Maya/common_utils",
-      "modules": ["path_resolver", "shelf_policy", "manifest"]
+      "modules": ["path_resolver", "shelf_policy", "manifest", "bootstrap_utils",
+                  "cleanup_utils", "install_utils", "jobs_utils", "notifications",
+                  "themes", "ui_banner", "usd_utils"]
     },
     "houdini_base_ui": {
       "version": "1.0.0", "dcc": "Houdini",
@@ -92,6 +119,8 @@
     "env_root": "DCCKIT_ROOT",
     "workstation_root": "C:/tars/dcckit",
     "layout": "{DCCKIT_ROOT}/{Maya,Houdini,Nuke}/<tool>",
-    "booted_by": "TARS launch seam (TARS_DCCKIT_ROOT) -> per-DCC discovery path"
+    "booted_by": "TARS launch seam (TARS_DCCKIT_ROOT) -> per-DCC discovery path",
+    "excluded_from_git": ["Nuke/CommonTools/ThirdParty_Gizmos (binary gizmo library)",
+                          "Standalone build output (Nuitka output/)", "design mockups"]
   }
 }

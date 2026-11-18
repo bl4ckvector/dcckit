@@ -1,0 +1,67 @@
+global proc string getCrowdXIconPath(string $iconName)
+{
+    string $dir = `getenv "CROWDX_ICONS_PATH"`;
+    if ($dir == "")
+        $dir = `getenv "XBMLANGPATH"`;
+    if ($dir == "")
+        $dir = "Q:/METAL/tools/PIPELINETOOLS/MAYA/CrowdX/config/icons";
+
+    string $paths[] = {};
+    string $tokens[] = {};
+    int $count = `tokenize $dir ";" $tokens`;
+    for ($i = 0; $i < $count; $i++) {
+        $paths[`size($paths)`] = $tokens[$i];
+    }
+    $paths[`size($paths)`] = $dir;
+
+    for ($path in $paths) {
+        if ($path == "") continue;
+        string $candidate = $path + "/" + $iconName;
+        if (`filetest -f $candidate`)
+            return $candidate;
+    }
+
+    return ($dir + "/" + $iconName);
+}
+
+global proc shelf_CrowdX ()
+{
+    global string $gBuffStr;
+    global string $gBuffStr0;
+    string $langItem;
+    string $langProcOpenSampleImage;
+    string $langProcGetImage;
+    string $langProcDraggustav;
+    string $langProcCloseWin;
+    string $langProcItemDragTest;
+    string $langProcDropTest;
+    string $langProcPublishLibrary;
+    string $langProcwilhelm;
+    string $langProcExecCmd;
+
+    string $iconDir = `getenv "CROWDX_ICONS_PATH"`;
+    if ($iconDir == "")
+        $iconDir = "Q:/METAL/tools/PIPELINETOOLS/MAYA/CrowdX/config/icons";
+    string $xbm = `getenv "XBMLANGPATH"`;
+    if (!`gmatch $xbm ("*" + $iconDir + "*")`)
+        putenv "XBMLANGPATH" ($xbm + ";" + $iconDir);
+
+    shelfTabLayout -edit -tabLabel CrowdX CrowdXShelf CrowdXShelf;
+
+    shelfButton
+        -enableCommandRepeat 1
+        -enableDoubleClick 1
+        -c "from crowd_pipeline.bootstrap import reload_all; reload_all(); from crowd_pipeline import show_crowdx_window; show_crowdx_window()"
+        -image (getCrowdXIconPath("crowdX_icon_main.png"))
+        -image1 (getCrowdXIconPath("crowdX_icon_main.png"))
+        -label "CrowdX"
+        -annotation "Launch CrowdX Joint Tools"
+        -labelOffset 0
+        -overlayLabelColor 0.8 0.8 0.8
+        -overlayLabelBackColor 0 0 0 0.5
+        -command "from crowd_pipeline.bootstrap import reload_all; reload_all(); from crowd_pipeline import show_crowdx_window; show_crowdx_window()"
+        -sourceType python
+        -commandRepeatable 0
+        CrowdXShelf|CrowdX_Button;
+}
+shelf_CrowdX();

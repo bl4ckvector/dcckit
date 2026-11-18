@@ -1,0 +1,7 @@
+<!DOCTYPE RCC>
+<RCC version="1.0">
+  <qresource prefix="/">
+    <file alias="icon1.png">icons/icon1.png</file>
+    <file alias="super_icon.png">icons/super_icon.png</file>
+  </qresource>
+</RCC>

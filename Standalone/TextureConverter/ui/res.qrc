@@ -1,0 +1,18 @@
+<RCC>
+  <qresource prefix="style">
+    <file alias="style">style.qss</file>
+  </qresource>
+  <qresource prefix="icons">
+    <file alias="close">../res/icons/close.png</file>
+    <file alias="close_bw">../res/icons/close_bw.png</file>
+    <file alias="close-circle">../res/icons/close-circle.png</file>
+    <file alias="folder">../res/icons/folder.png</file>
+    <file alias="gear">../res/icons/gear.png</file>
+    <file alias="image">../res/icons/image.png</file>
+    <file alias="play">../res/icons/play.png</file>
+    <file alias="plus">../res/icons/plus.png</file>
+    <file alias="icon">../res/icon.png</file>
+    <file alias="logo">../res/logo.ico</file>
+    <file alias="placeholder">../res/placeholder.png</file>
+  </qresource>
+</RCC>

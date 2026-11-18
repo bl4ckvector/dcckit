@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mainMenu>
+  <menuBar>
+
+    <!-- Top-level "DEV" Menu -->
+    <subMenu id="dev_menu">
+      <label>DEV</label>
+
+      <!-- DEV > Release > ReleaseUI -->
+      <subMenu id="dev_release">
+        <label>Release</label>
+        <scriptItem id="dev_release_action">
+          <label>ReleaseUI</label>
+          <icon>$HFS/houdini/pic/geo.svg</icon>
+          <scriptCode><![CDATA[
+try:
+    import releaseUi
+    import importlib
+    importlib.reload(releaseUi)
+    releaseUi.launch()
+except Exception as e:
+    import hou
+    hou.ui.displayMessage(f"Error launching ReleaseUI: {e}")
+]]></scriptCode>
+        </scriptItem>
+      </subMenu>
+
+      <!-- DEV > Gather > GatherUI -->
+      <subMenu id="dev_gather">
+        <label>Gather</label>
+        <scriptItem id="dev_gather_action">
+          <label>GatherUI</label>
+          <icon>$HFS/houdini/pic/help.svg</icon>
+          <scriptCode><![CDATA[
+try:
+    import gatherUi
+    import importlib
+    importlib.reload(gatherUi)
+    gatherUi.launch()
+except Exception as e:
+    import hou
+    hou.ui.displayMessage(f"Error launching GatherUI: {e}")
+]]></scriptCode>
+        </scriptItem>
+      </subMenu>
+      
+      <!-- DEV > SetContext -->
+      <subMenu id="dev_setcontext">
+        <label>SetContext</label>
+        
+        <!-- DEV > SetContext > Set JOB Context -->
+        <scriptItem id="dev_setcontext_job">
+          <label>Set JOB Context</label>
+          <icon>$HFS/houdini/pic/help.svg</icon>
+          <scriptCode><![CDATA[
+try:
+    import setContext
+    import importlib
+    importlib.reload(setContext)
+    setContext.show()
+except Exception as e:
+    import hou
+    hou.ui.displayMessage(f"Error launching Set Context: {e}")
+]]></scriptCode>
+        </scriptItem>
+        
+        <!-- DEV > SetContext > Set Frame Range -->
+        <scriptItem id="dev_setcontext_framerange">
+          <label>Set Frame Range</label>
+          <icon>$HFS/houdini/pic/playbar_range.svg</icon>
+          <scriptCode><![CDATA[
+# This script calls the UI from setFrameRange.py
+try:
+    import setFrameRange
+    import importlib
+    importlib.reload(setFrameRange)
+    setFrameRange.show()
+except Exception as e:
+    import hou
+    hou.ui.displayMessage(f"Error launching Set Frame Range: {e}")
+]]></scriptCode>
+        </scriptItem>
+        
+      </subMenu>
+
+    </subMenu>
+
+  </menuBar>
+</mainMenu>

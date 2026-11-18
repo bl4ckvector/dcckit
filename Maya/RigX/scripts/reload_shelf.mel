@@ -1,0 +1,41 @@
+// Reload rigX shelf - use this to update the shelf after making changes
+// Run this in Maya's Script Editor
+// Note: This script will try to find the shelf file automatically
+
+global string $gShelfTopLevel;
+
+// Delete existing shelf if it exists
+if (`shelfLayout -exists "rigX"`) {
+    catch(`deleteUI "rigX"`);
+    print("Deleted existing rigX shelf\n");
+}
+
+// Force refresh
+refresh;
+
+// Try to find shelf file - first check Maya prefs (where install_maya.py installs it)
+string $shelfFile = `internalVar -userPrefDir` + "/shelves/shelf_RigX.mel";
+if (!`filetest -f $shelfFile`) {
+    // Fallback: try relative to user scripts
+    $shelfFile = `internalVar -userScriptDir` + "/rigX/config/shelves/shelf_RigX.mel";
+}
+
+if (`filetest -f $shelfFile`) {
+    source $shelfFile;
+} else {
+    warning("Could not find rigX shelf file. Please run install_maya.py or ensure shelf is installed.");
+}
+
+// Wait a moment for deferred execution, then select the tab
+evalDeferred("
+    global string $gShelfTopLevel;
+    if (`shelfLayout -exists \"rigX\"`) {
+        catch(`shelfLayout -e -selectTab \"rigX\" $gShelfTopLevel`);
+        print(\"rigX shelf reloaded and selected!\n\");
+    } else {
+        print(\"Warning: rigX shelf not found after reload. Try refreshing Maya.\n\");
+    }
+    refresh;
+", 100);
+
+print("rigX shelf reload initiated...\n");

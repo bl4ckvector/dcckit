@@ -1,0 +1,97 @@
+// AnimX Maya Shelf - deferred creation to avoid "$gShelfTopLevel is undeclared" errors
+// Place this in your shelf file and source it. It will run after Maya's UI is ready.
+
+global string $gShelfTopLevel;
+
+global proc shelf_animX ()
+{
+    // Declare again inside proc so MEL knows it's the global UI var
+    global string $gShelfTopLevel;
+
+    // Delete existing shelf if it exists
+    if (`shelfLayout -exists "animX"`) {
+        catch(`deleteUI "animX"`);
+    }
+
+    // Create the shelf parented to the global shelf top-level
+    shelfLayout -p $gShelfTopLevel "animX";
+
+    // 1. AnimQC
+    shelfButton
+        -parent "animX"
+        -label "AnimQC"
+        -annotation "Launch AnimQC — Animation Quality Checker"
+        -image "animX_validator.png"
+        -image1 "animX_validator.png"
+        -command "from anim_pipeline.main import anim_qc_tool; anim_qc_tool()"
+        -sourceType "python";
+
+    // 2. AnimX Library (Curve Hub)
+    shelfButton
+        -parent "animX"
+        -label "AnimX Library"
+        -annotation "Browse and load published animation curves (AnimX Library)"
+        -image "animX_library.png"
+        -image1 "animX_library.png"
+        -command "from anim_pipeline.main import curve_hub_tool; curve_hub_tool()"
+        -sourceType "python";
+
+    // 3. Studio Library
+    shelfButton
+        -parent "animX"
+        -label "Studio Library"
+        -annotation "Open Studio Library for the current project's released animation curves"
+        -image "animX_studioLibrary.png"
+        -image1 "animX_studioLibrary.png"
+        -command "from anim_pipeline.main import studio_library_tool; studio_library_tool()"
+        -sourceType "python";
+
+    // 4. Cache Gather
+    shelfButton
+        -parent "animX"
+        -label "Cache Gather"
+        -annotation "Cache QC: check published animation caches against the downstream CFX master, and stage it"
+        -image "animX_cacheGather.png"
+        -image1 "animX_cacheGather.png"
+        -command "from anim_pipeline.main import cache_gather_tool; cache_gather_tool()"
+        -sourceType "python";
+
+    // 5. Transfer Animation Tool
+    shelfButton
+        -parent "animX"
+        -label "Transfer Anim"
+        -annotation "Launch AnimX Animation Transfer Tool"
+        -image "animX_animTransfer.png"
+        -image1 "animX_animTransfer.png"
+        -command "from anim_pipeline.main import transfer_anim_tool; transfer_anim_tool()"
+        -sourceType "python";
+
+    // 6. Transfer Attributes Tool
+    shelfButton
+        -parent "animX"
+        -label "Transfer Attrs"
+        -annotation "Launch AnimX Transfer Attributes Tool"
+        -image "animX_attributeTransfer.png"
+        -image1 "animX_attributeTransfer.png"
+        -command "from anim_pipeline.main import transfer_attributes_tool; transfer_attributes_tool()"
+        -sourceType "python";
+
+    // 7. Rig Model Validator Tool
+    shelfButton
+        -parent "animX"
+        -label "Rig Model Validator"
+        -annotation "Launch AnimX Rig Model Validator Tool"
+        -image "animX_rigModelValidator.png"
+        -image1 "animX_rigModelValidator.png"
+        -command "from anim_pipeline.main import rig_model_validator_tool; rig_model_validator_tool()"
+        -sourceType "python";
+
+    // Select the new shelf tab so it becomes the active tab (wrapped in catch to be safe)
+    catch(`shelfLayout -e -selectTab "animX" $gShelfTopLevel`);
+
+    print("AnimX shelf created successfully with all tools (including AnimQC)!\n");
+}
+
+// Defer the creation until after Maya's UI (and $gShelfTopLevel) are ready.
+evalDeferred("shelf_animX()");
+

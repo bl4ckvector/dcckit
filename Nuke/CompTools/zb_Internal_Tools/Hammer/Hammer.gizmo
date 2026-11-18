@@ -1,0 +1,30 @@
+Gizmo {
+ name Hammer
+ icon hammer.png
+ note_font_size 15
+ addUserKnob {20 Hammer1 l Hammer}
+ addUserKnob {26 Hammer_itle l " " T <b>Hammer</b>}
+ addUserKnob {1 regX l regX:}
+ regX "D:/zb_compNuke_Pipeline/zb_Internal_Tools/Hammer/test_dir/.*v\\\\d+"
+ addUserKnob {83 nodeType l Type +STARTLINE M {Read AOV Retime Cam Geo usd}}
+ addUserKnob {26 text l "" -STARTLINE T "     |     "}
+ addUserKnob {6 ignoreCase l "ignore case" -STARTLINE}
+ ignoreCase true
+ addUserKnob {22 loadAsset l "| Fetch |" T "import Hammer_Helper\nHammer_Helper.fetch_versions(nuke.thisNode())" +STARTLINE}
+ addUserKnob {4 verList l Versions M {------------------------------------------------------------------------------------------}}
+ addUserKnob {22 updateAsset l Update T "import Hammer_Helper\nHammer_Helper.update_asset(nuke.thisNode())" +STARTLINE}
+ addUserKnob {6 loadAll l all -STARTLINE}
+ addUserKnob {6 latestOnly l "latest Only" -STARTLINE}
+ addUserKnob {1 pathMap l pathMap +INVISIBLE}
+}
+ Input {
+  inputs 0
+  name Input
+  xpos 0
+ }
+ Output {
+  name Output1
+  xpos 0
+  ypos 500
+ }
+end_group

@@ -1,0 +1,391 @@
+{
+  "Author_Presets": {
+    "                               ": {
+      "Comments": {},
+      "Global": {
+        "color": "0xff7f00ff",
+        "label": "None"
+      },
+      "                               ": {}
+    },
+    "WORK/I (Input Plate)": {
+      "Comments": {
+        "class": "Write"
+      },
+      "Global": {
+        "class": "Write",
+        "icon": "Write.png"
+      },
+      "exr        ": {
+        "-channels": "rgba",
+        "-autocrop": "0",
+        "-compression": "Zip (16 scanline)",
+        "-datatype": "16 bit float",
+        "info": "<b>{show} / {seq} / {shot} [Plate]</b><br>{seq}_{shot}_I_ZBU_{version}.####.exr",
+        "-file": "{shotPath}/Plates/Work/I/EXR/{seq}_{shot}_I_ZBU_{version}/{seq}_{shot}_I_ZBU_{version}.####.exr"
+      }
+    },
+    "PUBLISH/MatchMove": {
+      "Comments": {
+        "about": "for matchmove department"
+      },
+      "Global": {
+        "class": "Write",
+        "icon": "Write.png"
+      },
+      "PNG 24FPS        ": {
+        "file_type": "png",
+        "-raw": false,
+        "-transformType": "display",
+        "ocioDisplay": "ACES",
+        "ocioView": "sRGB",
+        "info": "<b>{show} / {seq} / {shot}</b><br>MM_{seq}_{shot}_24FPS_<b>{version}</b>.####.png<br>",
+        "file": "{shotPath}/publish/comp/matchmove/MM_{seq}_{shot}_24FPS_{version}/MM_{seq}_{shot}_24FPS_{version}.####.png"
+      },
+      "PNG ReTime        ": {
+        "file_type": "png",
+        "-raw": false,
+        "-transformType": "display",
+        "ocioDisplay": "ACES",
+        "ocioView": "sRGB",
+        "info": "<b>{show} / {seq} / {shot}</b><br>MM_{seq}_{shot}_ReTime_<b>{version}</b>.####.png<br>",
+        "file": "{shotPath}/publish/comp/matchmove/MM_{seq}_{shot}_ReTime_{version}/MM_{seq}_{shot}_ReTime_{version}.####.png"
+      },
+      "PNG original      ": {
+        "file_type": "png",
+        "-raw": false,
+        "-transformType": "display",
+        "ocioDisplay": "ACES",
+        "ocioView": "sRGB",
+        "info": "<b>{show} / {seq} / {shot}</b><br>MM_{seq}_{shot}_original_<b>{version}</b>.####.png<br>",
+        "file": "{shotPath}/publish/comp/matchmove/MM_{seq}_{shot}_original_{version}/MM_{seq}_{shot}_original_{version}.####.png"
+      }
+    },
+    "CONTACTSHEET/Retime": {
+      "Comments": {
+        "about": "for matchmove department"
+      },
+      "Global": {
+        "class": "Write",
+        "icon": "Write.png"
+      },
+      "PNG        ": {
+        "file_type": "png",
+        "-raw": false,
+        "-transformType": "display",
+        "ocioDisplay": "ACES",
+        "ocioView": "sRGB",
+        "info": "<b>{show} / {seq} / {shot}</b><br>CS_{seq}_{shot}_retime_<b>{version}</b>.####.png<br>",
+        "file": "{shotPath}/comp/nuke/precomps/CS_{seq}_{shot}_retime_{version}/CS_{seq}_{shot}_retime_{version}.####.png"
+      },
+      "EXR        ": {
+        "-file_type": "exr",
+        "-write_ACES_comliant_EXR": false,
+        "-colorspace": "ACES - ACEScg",
+        "-datatype": "16 bit float",
+        "autocrop": true,
+        "raw": false,
+        "-compression": "Zip (16 scanline)",
+        "-transformType": "colorspace",
+        "info": "<b>{show} / {seq} / {shot}</b><br>CS_{seq}_{shot}_retime_<b>{version}</b>.####.exr<br>",
+        "file": "{shotPath}/comp/nuke/precomps/CS_{seq}_{shot}_retime_{version}/CS_{seq}_{shot}_retime_{version}.####.exr"
+      }
+    },
+    "PRECOMP/E (Element)": {
+      "Comments": {
+        "class": "Write"
+      },
+      "Global": {
+        "class": "Write",
+        "channels": "rgba",
+        "subCategory": "preComp",
+        "icon": "aeTransform_Node.png"
+      },
+      "EXR        ": {
+        "-file_type": "exr",
+        "-write_ACES_comliant_EXR": false,
+        "-colorspace": "ACES - ACEScg",
+        "-datatype": "16 bit float",
+        "autocrop": true,
+        "raw": false,
+        "-compression": "Zip (16 scanline)",
+        "-transformType": "colorspace",
+        "info": "<b>{show} / {seq} / {shot}</b><br>E_{seq}_{shot}_{subName}_{subCategory}_<b>{version}</b>.####.exr<br>",
+        "file": "{QBase}/{show}/{prod}/{seq}/{shot}/comp/nuke/precomps/E_{seq}_{shot}_{subName}_{subCategory}_{version}/E_{seq}_{shot}_{subName}_{subCategory}_{version}.####.exr"
+      },
+      "MOV (h264)        ": {
+        "file_type": "mov",
+        "mov64_codec": "h264",
+        "mov_h264_codec_profile": "High 4:2:0 8-bit",
+        "-transformType": "display",
+        "info": "<b>{show} / {seq} / {shot}</b><br>E_{seq}_{shot}_{subCategory}_<b>{version}</b>.mov<br>",
+        "file": "{QBase}/{show}/{prod}/{seq}/{shot}/comp/nuke/precomps/E_{seq}_{shot}_{subName}_{subCategory}_{version}.mov"
+      },
+      "MOV (ProRes)        ": {
+        "file_type": "mov",
+        "mov64_codec": "appr",
+        "mov_prores_codec_profile": "ProRes 4:2:2 HQ 10-bit",
+        "-transformType": "colorspace",
+        "-colorspace": "Output - Rec.709",
+        "info": "<b>{show} / {seq} / {shot}</b><br>E_{seq}_{shot}_{subCategory}_<b>{version}</b>.mov<br>",
+        "file": "{QBase}/{show}/{prod}/{seq}/{shot}/comp/nuke/precomps/E_{seq}_{shot}_{subName}_{subCategory}_{version}.mov"
+      },
+      "JPEG        ": {
+        "file_type": "jpeg",
+        "_jpeg_quality": "1",
+        "_jpeg_sub_sampling": "4:4:4",
+        "-transformType": "display",
+        "info": "<b>{show} / {seq} / {shot}</b><br>E_{seq}_{shot}_{subName}_{subCategory}_<b>{version}</b>.####.jpg<br>",
+        "file": "{QBase}/{show}/{prod}/{seq}/{shot}/comp/nuke/precomps/E_{seq}_{shot}_{subName}_{subCategory}_{version}/E_{seq}_{shot}_{subName}_{subCategory}_{version}.####.jpg"
+      },
+      "png        ": {
+        "file_type": "png",
+        "-transformType": "display",
+        "info": "<b>{show} / {seq} / {shot}</b><br>E_{seq}_{shot}_{subName}_{subCategory}_<b>{version}</b>.####.png<br>",
+        "file": "{QBase}/{show}/{prod}/{seq}/{shot}/comp/nuke/precomps/E_{seq}_{shot}_{subName}_{subCategory}_{version}/E_{seq}_{shot}_{subName}_{subCategory}_{version}.####.png"
+      }
+    },
+    "PRECOMP/E (SmartVector)": {
+      "Comments": {
+        "class": "Write",
+        "image": "aeTransform_Node.png"
+      },
+      "Global": {
+        "-subCategory": "SmartVector",
+        "info": "<b>{show} / {seq} / {shot} [SmartVector] </b><br>E_{seq}_{shot}_{subCategory}_{version}.####.exr<br>",
+        "-file": "{QBase}/{show}/{prod}/{seq}/{shot}/comp/nuke/precomps/E_{seq}_{shot}_{subCategory}_{version}/E_{seq}_{shot}_{subCategory}_{version}.####.exr"
+      },
+      "exr        ": {
+        "-channels": "all",
+        "-file_type": "exr",
+        "-write_ACES_comliant_EXR": "0",
+        "-datatype": "32 bit float",
+        "-raw": "1",
+        "-compression": "Zip (16 scanline)"
+      }
+    },
+    "Roto/E (Matte)": {
+      "Comments": {
+        "class": "Write",
+        "image": "aeTransform_Node.png"
+      },
+      "Global": {
+        "subCategory": "Matte",
+        "info": "<b>{show} / {seq} / {shot} [Matte] </b><br>E_{seq}_{shot}_{subCategory}_{version}.####.exr<br>",
+        "-file": "{QBase}/{show}/{prod}/{seq}/{shot}/comp/nuke/precomps/E_{seq}_{shot}_{subCategory}_{version}/E_{seq}_{shot}_{subCategory}_{version}.####.exr"
+      },
+      "exr        ": {
+        "-channels": "rgba",
+        "-file_type": "exr",
+        "-write_ACES_comliant_EXR": "0",
+        "-datatype": "16 bit float",
+        "-raw": "1",
+        "-compression": "Zip (16 scanline)"
+      }
+    },
+    "Output/Final": {
+      "Comments": {
+        "class": "Write",
+        "image": "aeTransform_Node.png"
+      },
+      "Global": {
+        "info": "<b>{show} / {seq} / {shot} [Final_Output] </b><br>OUT_{seq}_{shot}_{subName}_{version}.####.exr<br>",
+        "-file": "{shotPath}/comp/release/output/OUT_{seq}_{shot}_{subName}_{version}/OUT_{seq}_{shot}_{subName}_{version}.####.exr"
+      },
+      "EXR (rgb)": {
+        "-channels": "rgb",
+        "-file_type": "exr",
+        "-write_ACES_comliant_EXR": false,
+        "autocrop": false,
+        "-datatype": "16 bit float",
+        "-compression": "Zip (16 scanline)",
+        "metadata": 2,
+        "raw": false,
+        "-transformType": "colorspace",
+        "-colorspace": "ACES - ACEScg"
+      },
+      "EXR (rgba)": {
+        "-channels": "rgba",
+        "-file_type": "exr",
+        "-write_ACES_comliant_EXR": false,
+        "autocrop": false,
+        "-datatype": "16 bit float",
+        "-compression": "Zip (16 scanline)",
+        "metadata": 2,
+        "raw": false,
+        "-transformType": "colorspace",
+        "-colorspace": "ACES - ACEScg"
+      },
+      "EXR (all)": {
+        "-channels": "all",
+        "-file_type": "exr",
+        "-write_ACES_comliant_EXR": false,
+        "autocrop": false,
+        "-datatype": "16 bit float",
+        "-compression": "Zip (16 scanline)",
+        "metadata": 2,
+        "raw": false,
+        "-transformType": "colorspace",
+        "-colorspace": "ACES - ACEScg"
+      }
+    },
+    "Output/v000": {
+      "Comments": {
+        "class": "Write",
+        "image": "aeTransform_Node.png"
+      },
+      "Global": {
+        "info": "<b>{show} / {seq} / {shot} [Release] </b><br>{show}_{seq}_{shot}_v000.####.exr<br>",
+        "-file": "{shotPath}/comp/release/v000/{show}_{seq}_{shot}_v000/{show}_{seq}_{shot}_v000.####.exr"
+      },
+      "EXR (rgb)": {
+        "-channels": "rgb",
+        "-file_type": "exr",
+        "-write_ACES_comliant_EXR": false,
+        "autocrop": false,
+        "-datatype": "16 bit float",
+        "-compression": "Zip (16 scanline)",
+        "metadata": 2,
+        "raw": false,
+        "-transformType": "colorspace",
+        "-colorspace": "ACES - ACEScg"
+      }
+    },
+    "Output/v000 PlateName": {
+      "Comments": {
+        "image": "aeTransform_Node.png"
+      },
+      "Global": {
+        "class": "Write",
+        "info": "<b>{show} / {seq} / {shot} [Release] </b><br>[input_File_name]_v000.####.exr<br>",
+        "-file": "{shotPath}/comp/release/[lindex [split [lindex [split [knob [topnode].file] .] 0] /] end]_v000/[lindex [split [lindex [split [knob [topnode].file] .] 0] /] end]_v000.####.exr"
+      },
+      "EXR (rgb)": {
+        "-channels": "rgb",
+        "-file_type": "exr",
+        "-write_ACES_comliant_EXR": false,
+        "autocrop": false,
+        "-datatype": "16 bit float",
+        "-compression": "Zip (16 scanline)",
+        "metadata": 2,
+        "raw": false,
+        "-transformType": "colorspace",
+        "-colorspace": "ACES - ACEScg"
+      }
+    },
+    "ClientSends/EXR 4k": {
+      "Comments": {
+        "image": "aeTransform_Node.png"
+      },
+      "Global": {
+        "class": "Write",
+        "subCategory": "comp"
+      },
+      "EXR (rgb)": {
+        "-channels": "rgb",
+        "-file_type": "exr",
+        "-write_ACES_comliant_EXR": false,
+        "-autocrop": false,
+        "-datatype": "16 bit float",
+        "-compression": "Zip (16 scanline)",
+        "-metadata": 2,
+        "-raw": false,
+        "-transformType": "colorspace",
+        "-colorspace": "ACES - ACEScg",
+        "info": "<b>{show} / {seq} / {shot} [Release] </b><br>rka_{seq}_{shot}_{subCategory}_main_acescg_{version}.####.exr<br>",
+        "-file": "{shotPath}/comp/release/ClientSends/rka_{seq}_{shot}_comp_main_acescg_{version}/rka_{seq}_{shot}_{subCategory}_main_acescg_{version}.####.exr"
+      }
+    },
+    "ClientSends/EXR 4k (DI)": {
+      "Comments": {},
+      "Global": {
+        "class": "Write",
+        "subCategory": "comp",
+        "image": "aeTransform_Node.png"
+      },
+      "EXR (all)": {
+        "-channels": "all",
+        "-file_type": "exr",
+        "-write_ACES_comliant_EXR": false,
+        "-autocrop": false,
+        "-datatype": "16 bit float",
+        "-compression": "Zip (16 scanline)",
+        "-metadata": 2,
+        "-raw": false,
+        "-transformType": "colorspace",
+        "-colorspace": "ACES - ACEScg",
+        "info": "<b>{show} / {seq} / {shot} [Release] </b><br>rka_{seq}_{shot}_{subCategory}_main_acescg_{version}.####.exr<br>",
+        "-file": "{shotPath}/comp/release/ClientSends/rka_{seq}_{shot}_comp_main_acescg_{version}/rka_{seq}_{shot}_{subCategory}_main_acescg_{version}.####.exr"
+      }
+    },
+    "ClientSends/MOV FullHD": {
+      "Comments": {
+        "test": "nothing"
+      },
+      "Global": {
+        "class": "Write",
+        "image": "Convolve.png",
+        "subCategory": "comp"
+      },
+      "MOV (rgb)": {
+        "-channels": "rgb",
+        "-file_type": "mov",
+        "-mov64_codec": "h264",
+        "-mov_h264_codec_profile": "High 4:2:0 8-bit",
+        "-mov64_quality": "Best",
+        "-transformType": "colorspace",
+        "-colorspace": "Output - Rec.709",
+        "info": "<b>{show} / {seq} / {shot} [Release] </b><br>rka_{seq}_{shot}_{subCategory}_main_rec709_{version}.mov<br>",
+        "-file": "{shotPath}/comp/release/ClientSends/rka_{seq}_{shot}_{subCategory}_main_rec709_{version}.mov"
+      }
+    },
+    "Deep/E (rgba)": {
+      "Comments": {
+        "class": "DeepWrite",
+        "subCategory": "DeepPrecomp",
+        "label": "DeepRGBA",
+        "image": "Blur.png"
+      },
+      "Global": {
+        "class": "DeepWrite",
+        "channels": "rgba",
+        "-file": "{QBase}/{show}/{prod}/{seq}/{shot}/comp/nuke/precomps/DEEP_{seq}_{shot}_{subCategory}_{version}/DEEP_{seq}_{shot}_{subCategory}_{version}.####.exr"
+      },
+      "EXR          ": {
+        "-file_type": "exr",
+        "-compression": "Zip (1 scanline)",
+        "-datatype": "16 bit"
+      }
+    },
+    "DEEP/E (All)": {
+      "Comments": {
+        "class": "DeepWrite"
+      },
+      "Global": {
+        "class": "DeepWrite",
+        "subCategory": "DeepPrecomp",
+        "label": "DeepAll",
+        "image": "Blur.png",
+        "channels": "All",
+        "-file": "{QBase}/{show}/{prod}/{seq}/{shot}/comp/nuke/precomps/DEEP_{seq}_{shot}_{subCategory}_{version}/DEEP_{seq}_{shot}_{subCategory}_{version}.####.exr"
+      },
+      "EXR          ": {
+        "-file_type": "exr",
+        "-compression": "Zip (1 scanline)",
+        "-datatype": "16 bit"
+      }
+    },
+    "3D/Camera": {
+      "Comments": {},
+      "Global": {
+        "class": "WriteGeo",
+        "subCategory": "client",
+        "label": "Render Client"
+      },
+      "abc": {
+        "file_type": "abc",
+        "-file": "{QBase}/{show}/{prod}/{seq}/{shot}/comp/nuke/Export/CAM_{seq}_{shot}_{version}/CAM_{seq}_{shot}_{version}.abc"
+      }
+    }
+  }
+}

@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Farm License Plan</title>
+<style>
+:root {
+  --bg: #f7f7f5; --panel: #ffffff; --ink: #1d1d1f; --muted: #5f6368; --line: #dcdcd8;
+  --accent: #2f6fd6; --ok: #1f8a4c; --warn: #b26a00; --bad: #c0392b; --code: #f0f0ec;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #15171a; --panel: #1d2024; --ink: #e8e8e6; --muted: #9aa0a6; --line: #30343a;
+    --accent: #6ea2ff; --ok: #4cc27f; --warn: #f0a640; --bad: #ff7468; --code: #262a30;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #15171a; --panel: #1d2024; --ink: #e8e8e6; --muted: #9aa0a6; --line: #30343a;
+  --accent: #6ea2ff; --ok: #4cc27f; --warn: #f0a640; --bad: #ff7468; --code: #262a30;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink);
+  font: 15px/1.6 "Segoe UI", system-ui, sans-serif; }
+main { max-width: 980px; margin: 0 auto; padding: 32px 16px 80px; }
+h1 { font-size: 28px; margin: 0 0 4px; }
+h2 { font-size: 20px; margin: 40px 0 12px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+h3 { font-size: 16px; margin: 24px 0 8px; }
+.sub { color: var(--muted); margin: 0 0 24px; }
+code { background: var(--code); padding: 1px 5px; border-radius: 4px; font-size: 13px;
+  font-family: Consolas, "Cascadia Mono", monospace; }
+pre { background: var(--code); padding: 12px 14px; border-radius: 8px; overflow-x: auto;
+  font: 13px/1.5 Consolas, "Cascadia Mono", monospace; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+  padding: 16px 18px; margin: 12px 0; }
+.tag { display: inline-block; font-size: 12px; font-weight: 600; padding: 1px 8px;
+  border-radius: 999px; border: 1px solid currentColor; margin-right: 6px; }
+.ok { color: var(--ok); } .warn { color: var(--warn); } .bad { color: var(--bad); }
+.acc { color: var(--accent); }
+.tablewrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; margin: 8px 0; font-size: 14px; }
+th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { color: var(--muted); font-weight: 600; }
+.flow { display: flex; flex-wrap: wrap; gap: 8px; align-items: stretch; margin: 12px 0; }
+.step { flex: 1 1 200px; background: var(--panel); border: 1px solid var(--line);
+  border-left: 4px solid var(--accent); border-radius: 8px; padding: 10px 12px; font-size: 14px; }
+.step b { display: block; margin-bottom: 4px; }
+.arrow { align-self: center; color: var(--muted); font-size: 18px; }
+ul, ol { padding-left: 22px; } li { margin: 3px 0; }
+</style>
+</head>
+<body>
+<main>
+
+<h1>Farm license control and husk rendering</h1>
+<p class="sub">Headless Launcher + ARC &middot; plan for <code>feat/farm-license-husk</code> &middot; 2026-10-07 &middot;
+working document: delete once the work is merged, after moving lasting rules into each repo's CLAUDE.md.</p>
+
+<!-- ============================================================ -->
+<h2>1. Problem</h2>
+<p>Overnight lighting renders crash because they run out of Houdini licenses, and while they run they take the
+FX seats the four FX artists need.</p>
+
+<div class="tablewrap"><table>
+<tr><th>License (22.0)</th><th>Seats</th><th>In use (snapshot)</th><th>Note</th></tr>
+<tr><td>Houdini FX</td><td>4</td><td>4</td><td>Being reserved for the 4 FX artists (server partition, done separately)</td></tr>
+<tr><td>Houdini Core</td><td>12</td><td>9</td><td>The only license farm <code>hython</code> can still take once FX is partitioned</td></tr>
+<tr><td>Houdini Engine</td><td class="bad">0</td><td>&ndash;</td><td>This is why <code>hython</code> falls back to Core/FX</td></tr>
+<tr><td>Karma Renderer</td><td>160</td><td>1</td><td>Almost unused</td></tr>
+<tr><td>Renderer (Mantra)</td><td>80</td><td>0</td><td>Unused</td></tr>
+<tr><td>RenderMan</td><td>?</td><td>?</td><td>Pixar license, separate server &ndash; count needed</td></tr>
+</table></div>
+
+<h3>Root cause in the tool</h3>
+<p>Every Deadline task (one per frame, <code>ChunkSize=1</code>) runs:</p>
+<div class="flow">
+  <div class="step"><b>cmd &rarr; wrapper_latest.bat</b>picks the exact-build <code>hython.exe</code><br><code>submitter.py:267-355</code></div>
+  <div class="arrow">&rarr;</div>
+  <div class="step"><b>hython driver_latest.py</b>loads the full .hip, applies overrides, locks the version<br><span class="bad">holds Core/FX for the whole frame</span></div>
+  <div class="arrow">&rarr;</div>
+  <div class="step"><b>usdrender_rop.render()</b>Houdini starts husk internally<br><code>hython_scripts.py:3742</code></div>
+  <div class="arrow">&rarr;</div>
+  <div class="step"><b>ZRS denoise shell</b>same hython session<br><code>hython_scripts.py:3785</code></div>
+</div>
+<ul>
+  <li>Each frame holds one <b>Houdini Core/FX</b> license for its whole render time, plus whatever license <code>husk</code> takes.</li>
+  <li>The job has <b>no <code>LimitGroups</code></b> (<code>submitter.py:476-490</code>), so Deadline launches as many tasks as there are free workers in <code>lgt_houdini</code>.</li>
+  <li><code>FailureDetection*Errors=100000</code> and <code>IgnoreBadJobDetection=true</code> make tasks that fail on licenses retry endlessly instead of waiting in the queue.</li>
+</ul>
+
+<!-- ============================================================ -->
+<h2>2. Goals</h2>
+<ol>
+  <li>Farm renders never take a Houdini FX license, and never crash for lack of a license. They wait in the queue instead.</li>
+  <li>Production can change, day to day, how many licenses the farm may use, <b>from ARC</b>, without Deadline Monitor access.</li>
+  <li>The farm renders mostly on <b>Karma Renderer / RenderMan</b> licenses, not Houdini Core. Karma and RenderMan both supported <b>from day 1</b>.</li>
+  <li>No change to what lands on disk: same version folders, AOVs, crypto, denoise and the consolidated <code>deadline_&lt;rop&gt;.json</code>.</li>
+</ol>
+
+<!-- ============================================================ -->
+<h2>3. Isolation rule: the current mechanism is not touched</h2>
+<div class="card">
+<p><b>Everything new is an alternate farm mode behind a switch. With the switch off (the default), the
+launcher submits byte-for-byte the same jobs, scripts and files as today.</b></p>
+<div class="tablewrap"><table>
+<tr><th>Item</th><th>Rule</th></tr>
+<tr><td>Switch</td><td><code>deadline.farm_mode</code> in <code>config.json</code>: <code>"legacy"</code> (default, missing key = legacy) or <code>"managed"</code>. Read once per submit.</td></tr>
+<tr><td>Existing code</td><td><code>DeadlineSubmitter.submit_job</code>, the wrapper template, <code>HYTHON_RENDER_DRIVER_SCRIPT</code>, <code>remote.py</code>, local mode: <b>no edits</b>.</td></tr>
+<tr><td>New code</td><td>Lives in a new package <code>func/farm_managed/</code> (submitter, wrapper builder, export/denoise drivers). It imports from existing modules read-only and never monkey-patches them.</td></tr>
+<tr><td>The only hook</td><td>One guarded branch at the single submit call site <code>app_core.py:3988</code> (<code>make_submitter(...)</code>): <code>if farm_mode == "managed": lazily import and use the managed submitter, else: existing line, unchanged</code>. <code>deadline/monitor.py:27</code> also calls <code>make_submitter</code>, but only for status polling, which works the same for any job ID, so it is left alone.</td></tr>
+<tr><td>Files on disk</td><td>Phase 1 scripts are byte-identical to legacy (proven by test), so they share its names. From Phase 3, managed mode writes its own names (<code>husk_driver_*.py</code>, <code>husk_wrapper_*.bat</code>, <code>deadline_&lt;rop&gt;_managed.json</code>), so it can never overwrite <code>driver_latest.py</code> / <code>wrapper_latest.bat</code> that legacy jobs in flight are reading.</td></tr>
+<tr><td>Proof</td><td><code>func/deadline/</code> and <code>hython_scripts.py</code> have zero diff on the branch. <code>test/test_farm_managed_identical.py</code> runs the real legacy submit through a capturing mock and compares legacy vs managed files byte for byte.</td></tr>
+<tr><td>UI</td><td>v1 switch is config-only (no UI edit). A toggle in the &#9881; dialog comes later, as its own reviewed change.</td></tr>
+</table></div>
+<p><span class="tag warn">Trade-off</span>Legacy mode keeps today's behaviour exactly: no limit groups, so it can still crash on licenses (but it can no longer take FX, thanks to the server partition). The license protection applies only to jobs sent in managed mode.</p>
+</div>
+
+<!-- ============================================================ -->
+<h2>4. Solution overview</h2>
+<div class="tablewrap"><table>
+<tr><th>Phase</th><th>What</th><th>Repo</th><th>Removes</th></tr>
+<tr><td><b>0</b></td><td>Spike: measure what license <code>husk</code> takes (Karma and RenderMan), check Deadline/sesinetd APIs from the ARC host</td><td>&ndash;</td><td>The unknowns that decide Phase 2 and 3</td></tr>
+<tr><td><b>1</b></td><td>Managed mode, step 1: the switch, the hook and a managed submitter that sends today's hython render <b>with</b> Limit Groups</td><td>PIPELINETOOLS</td><td>License crashes, unbounded concurrency (managed jobs only)</td></tr>
+<tr><td><b>2</b></td><td>ARC <b>Farm</b> tab: live license view and editable Deadline limits, with an audit log</td><td>PUNCHOUT</td><td>Needing Deadline Monitor access for daily control</td></tr>
+<tr><td><b>3</b></td><td>Managed mode, step 2: Export &rarr; husk Render &rarr; Denoise</td><td>PIPELINETOOLS</td><td>Holding a Core license for every frame's render time</td></tr>
+</table></div>
+
+<!-- ============================================================ -->
+<h2>5. Phase 0 &ndash; spike (no code shipped)</h2>
+<p>Each item has to be answered by a measurement, not assumed:</p>
+<div class="tablewrap"><table>
+<tr><th>#</th><th>Question</th><th>How</th><th>Blocks</th></tr>
+<tr><td>S1</td><td>Which license does standalone <code>husk</code> take with <b>Karma</b> (<code>BRAY_HdKarma</code>/XPU)?</td><td><b class="ok">Answered 2026-10-07:</b> <b>Karma Renderer only.</b> On ZASBGRWKR004 (20.5.445), with Houdini Core at <b>12/12 in use</b>, <code>husk -R BRAY_HdKarma</code> rendered (exit 0) and <code>hserver -l</code> showed only <code>Karma Renderer 22.0</code> on the process. No Core, no FX.</td><td>Phase 3</td></tr>
+<tr><td>S2</td><td>Which licenses does <code>husk -R HdPrmanLoaderRendererPlugin</code> take &ndash; RenderMan only, or RenderMan plus a Houdini seat?</td><td><b class="ok">Answered 2026-10-07:</b> <b>no Houdini license at all</b> (same 12/12-Core conditions). The EXR header names <code>HdPrmanLoaderRendererPlugin</code>, so RenderMan really rendered. The RenderMan (Pixar) license is outside <code>hserver</code>'s view, so the <code>rman_husk</code> limit must be sized from the Pixar license server (D3).</td><td>Phase 3 RenderMan support</td></tr>
+<tr><td>S3</td><td>Does standalone husk load RenderMan-for-Houdini (packages, <code>RMANTREE</code>) on the exact 20.5.445 build?</td><td><b class="ok">Answered 2026-10-07:</b> yes. <code>husk --list-renderers</code> on 20.5.445 lists <code>HdPrmanLoaderRendererPlugin</code> (RIS) and the XPU variants with no extra environment, because husk processes the Houdini packages (<code>renderman_for_houdini.json</code>) itself. The exact-build pick in the wrapper still matters, as RfH registers per build. Reference husk invocation: SideFX's <code>pdgjob/usdrender.py</code> (<code>--settings --renderer --frame --frame-count --frame-inc --verbose &lt;usd&gt;</code>).</td><td>Phase 3 RenderMan support</td></tr>
+<tr><td>S4</td><td>Pixel parity: does a hython render of frame N match a husk render of frame N?</td><td>Diff the EXRs (all AOVs + crypto), Karma and RenderMan</td><td>Phase 3</td></tr>
+<tr><td>S5</td><td>How long does the export take, and how much disk do the per-frame USDs use, on the heaviest scene (SPG_6320)?</td><td>Time + size the export on one pass</td><td>Phase 3 design (chunking, cleanup)</td></tr>
+<tr><td>S6</td><td>Can the ARC host (10.190.12.127) read and set Deadline Limits?</td><td><b>Answered 2026-10-07:</b> no Web Service (only the RCS on :4433). The ARC host has a Deadline 10.3.0.15 client, and <code>deadlinecommand</code> reads limits. The write (<code>-SetLimitGroupMaximum</code>) is still untested under the live ARC service account.</td><td>Phase 2</td></tr>
+<tr><td>S7</td><td>Can the ARC host read live license usage from sesinetd (22.0)?</td><td><b>Answered 2026-10-07:</b> yes, with <code>sesictrl print-license --format json --scrub-users</code> against 10.190.11.102:1715, no login needed.</td><td>Phase 2 license view</td></tr>
+<tr><td>S8</td><td>With <code>HOUDINI_SCRIPT_LICENSE</code> set, does <code>hython</code> take the Engine license first, and <b>fail rather than fall back to Core/FX</b> when Engine is busy? Which value does that?</td><td>On one worker, run two <code>hython</code> processes at once with a trial/temporary Engine license and watch License Administrator. Also confirm no Maya users run Houdini Engine plugins/HDAs that would compete for it.</td><td>The Engine purchase (D7)</td></tr>
+</table></div>
+
+<!-- ============================================================ -->
+<h2>6. Phase 1 &ndash; managed mode with Deadline Limit Groups (launcher)</h2>
+
+<h3>Deadline-side setup (once, in Deadline Monitor)</h3>
+<div class="tablewrap"><table>
+<tr><th>Limit</th><th>Starting count</th><th>Used by</th></tr>
+<tr><td><code>houdini_hython</code></td><td>3 (Core seats the farm may take)</td><td>Every task that runs <code>hython</code>: today all render tasks; after Phase 3, export and denoise only</td></tr>
+<tr><td><code>karma_husk</code></td><td>e.g. 150 (&le; 160 Karma Renderer)</td><td>Phase 3 Karma render tasks</td></tr>
+<tr><td><code>rman_husk</code></td><td>&le; RenderMan license count</td><td>Phase 3 RenderMan render tasks</td></tr>
+</table></div>
+
+<h3>Code changes</h3>
+<div class="tablewrap"><table>
+<tr><th>File</th><th>Change</th></tr>
+<tr><td><code>func/farm_managed/__init__.py</code>, <code>config.py</code> (new)</td><td><code>farm_mode(app_config)</code>: returns <code>"legacy"</code> unless the key says exactly <code>"managed"</code>. Limit names from <code>deadline.limit_groups</code> with code defaults <code>houdini_hython</code> / <code>karma_husk</code> / <code>rman_husk</code>.</td></tr>
+<tr><td><code>func/farm_managed/submitter.py</code> (new)</td><td><code>ManagedDeadlineSubmitter</code>, the same interface as <code>DeadlineSubmitter</code> (<code>submit_job</code>, <code>get_job_status</code>, <code>get_job_tasks</code>). <b>As built:</b> it wraps whatever <code>make_submitter()</code> returns (direct or server mode) and adds <code>LimitGroups=houdini_hython</code> through <code>job_data["extra_job_info"]</code>, the pass-through the legacy <code>submit_job</code> already provides for extra job-info lines. Nothing is copied, so in Phase 1 the wrapper/driver files are byte-identical to legacy and share its file names. Separate file names start in Phase 3, where the scripts differ. Parent jobs are passed through unchanged.</td></tr>
+<tr><td><code>func/app_core.py:3988</code></td><td>The one hook: <code>if farm_mode(self.config) == "managed": submitter = ManagedDeadlineSubmitter(...) else: submitter = make_submitter(...)</code>. The else branch is the existing line, unchanged.</td></tr>
+<tr><td><code>config.example.json</code></td><td>Document <code>deadline.farm_mode</code> and <code>deadline.limit_groups</code>.</td></tr>
+<tr><td><code>test/test_farm_managed_identical.py</code> (new)</td><td>Drives the real legacy <code>submit_job</code> with a capturing mock <code>deadlinecommand</code>, once legacy and once managed. Plugin info, wrapper and driver are byte-identical; job info differs by exactly one <code>LimitGroups=houdini_hython</code> line; parent jobs are byte-identical.</td></tr>
+<tr><td><code>test/test_farm_managed_mode.py</code> (new)</td><td>The switch fails closed to legacy (missing, typo, wrong type); limit-name overrides; the job_data transform never mutates its input; the submitter delegates.</td></tr>
+</table></div>
+<p>Rollback: delete the key, or set <code>"legacy"</code>. Nothing else changes.</p>
+<p>The launcher only knows limit <b>names</b>. The <b>counts</b> live in Deadline and are changed from ARC. A daily change therefore never needs a launcher redeploy, and if ARC is down the farm keeps running on the last counts.</p>
+<p><span class="tag warn">Note</span>Until Phase 3, farm throughput is capped at the <code>houdini_hython</code> count (about 3 frames at a time overnight). That is the honest cost of no FX theft and no crashes, and the reason Phase 3 exists.</p>
+
+<!-- ============================================================ -->
+<h2>7. Phase 2 &ndash; ARC Farm tab</h2>
+<p>ARC is the FastAPI + vanilla-JS dashboard in <code>D:\ZBU_DEV\PUNCHOUT</code>. The new module follows its existing rules: external-service calls in a root module (like <code>sg_sync.py</code>), routes under <code>punchout/api/</code>, production-only by default through <code>require_session()</code>.</p>
+
+<div class="tablewrap"><table>
+<tr><th>Piece</th><th>File</th><th>Does</th></tr>
+<tr><td>Deadline client</td><td><code>deadline_farm.py</code> (root, new)</td><td><b>As built:</b> runs <code>deadlinecommand</code> on the ARC host, which is 10.190.12.127 and has a Deadline client. There is no Web Service on this farm (S6). Reads with <code>-GetLimitGroup</code> (empty output = no such limit); writes with <code>-SetLimitGroupMaximum</code>, which changes the count only, never the deny lists or release percentage. Argument lists, no shell. The only place in ARC that talks to Deadline.</td></tr>
+<tr><td>License reader</td><td><code>houdini_license.py</code> (root, new)</td><td><b>As built:</b> <code>sesictrl print-license --host 10.190.11.102 --format json --scrub-users</code> (S7: works without login; user names are scrubbed), summed per product, cached 30 s.</td></tr>
+<tr><td>API</td><td><code>punchout/api/farm.py</code></td><td><code>GET /api/farm/status</code> (limits + license usage), <code>PUT /api/farm/limits/{name}</code> (production role only), <code>GET /api/farm/log</code>.</td></tr>
+<tr><td>DB</td><td><code>punchout/db/</code> migration</td><td><code>farm_limit_log</code> (who, when, limit, old &rarr; new, reason). Optional <code>farm_profiles</code> (Day / Night presets).</td></tr>
+<tr><td>UI</td><td><code>static/farm.js</code> + a Farm tab in <code>index.html</code></td><td>One row per limit: current count, license seats free/total next to it, an edit box with a required reason, and the change history.</td></tr>
+</table></div>
+
+<h3>Guard rails</h3>
+<ul>
+  <li>Server-side clamp: <code>houdini_hython</code> may not exceed Core seats minus a floor reserved for artists (configurable, for example 6). A typo can't hand the whole Core pool to the farm.</li>
+  <li>Every change is logged with a reason. Supervisors don't see the tab, and the API returns 403 for them (the existing <code>insufficient_role</code> path).</li>
+  <li><b>Day/Night profiles (optional, after v1):</b> production saves a Night preset (more Core for the farm) and a Day preset, and ARC applies them at set times. Until then, production clicks the change each evening.</li>
+</ul>
+
+<!-- ============================================================ -->
+<h2>8. Phase 3 &ndash; managed mode: Export &rarr; husk Render &rarr; Denoise</h2>
+<p>Managed mode only. In managed mode, one pass becomes three dependent Deadline jobs in the same <code>BatchName</code>:</p>
+<div class="flow">
+  <div class="step"><b>A. Export</b>hython, <code>LimitGroups=houdini_hython</code><br>1 task per pass (or a few chunks)<br>Load the hip once, run the <b>existing</b> override and version-lock logic, create every AOV folder, write per-frame USD + <code>render_manifest.json</code></div>
+  <div class="arrow">&rarr;</div>
+  <div class="step"><b>B. Render</b>husk, <code>LimitGroups=karma_husk</code> or <code>rman_husk</code><br>1 task per frame<br><code>husk -R &lt;delegate&gt; -s &lt;settings prim&gt; -f N -n 1 pass.$F4.usd</code></div>
+  <div class="arrow">&rarr;</div>
+  <div class="step"><b>C. Denoise</b>hython, <code>LimitGroups=houdini_hython</code><br>only if the scene has the ZRS chain<br>runs the shell ROP with <code>ignore_inputs=True</code>, as today</div>
+</div>
+
+<h3>Logic carried over (copied into <code>func/farm_managed/</code>; the originals are not moved or edited)</h3>
+<ul>
+  <li>Exact-build version pick in the wrapper (<code>submitter.py:307-344</code>), pointed at <code>husk.exe</code> for job B. RenderMan-for-Houdini is per build, so this matters as much for husk as it does for hython.</li>
+  <li>Worker-side OCIO resolution (the wrapper is the authority).</li>
+  <li>Stage overrides: resolution on <b>all</b> products, output paths, locked version. They are applied before export, so the USD carries them and husk renders what <code>render()</code> renders today.</li>
+  <li>Renderer detection from the ROP's own <code>renderer</code> parm (<code>hython_scripts.py:3098</code>) picks the husk delegate and the limit group.</li>
+  <li>Cmd quoting for <code>&lt;F4&gt;</code> output paths (<code>safe_quote</code>).</li>
+  <li>The opt-in <code>BATCHRENDER_HUSK_LOG</code> becomes husk's own <code>--verbose</code>/log flags.</li>
+  <li>The consolidated <code>deadline_&lt;rop&gt;.json</code>: each job adds its own entries (<code>export</code>, <code>f&lt;frame&gt;_&lt;worker&gt;</code>, <code>denoise</code>).</li>
+</ul>
+
+<h3>A side benefit</h3>
+<p>The version folder is resolved <b>once</b> in job A instead of in every frame's task. That removes the class of bug where render, crypto and denoise disagree about <code>vNNN</code> (see the ZRS lock notes at <code>hython_scripts.py:2914-3050</code>).</p>
+
+<div class="card">
+<p><b>As built (2026-10-08, <code>feat/farm-managed-husk</code>):</b> the switch, renderer lookup, job planning, worker wrapper, license-free husk task and submit flow are in <code>func/farm_managed/</code>. The render task runs under the build's <b>bundled Python</b>, not hython, so the render step holds no Houdini license. <b>Still to do:</b> the export and denoise drivers (<code>drivers.py</code>; need a Core seat and S4/S5). Until then the husk backend is gated off. A <b>FARM &middot; LEGACY / MANAGED switch</b> in the title bar (LEGACY by default) gives lighters a one-click fallback.</p>
+</div>
+
+<h3>Rollout switch</h3>
+<p>Inside managed mode: <code>deadline.managed_backend: "hython" | "husk"</code>, default <code>"hython"</code> (Phase 1 behaviour). Turn husk on for one show after the parity gate, then widen. Rollback is one config value. <code>farm_mode="legacy"</code> remains the overall off switch.</p>
+
+<h3>Files touched (all new, under <code>func/farm_managed/</code>)</h3>
+<div class="tablewrap"><table>
+<tr><th>File</th><th>Change</th></tr>
+<tr><td><code>submitter.py</code></td><td><code>submit_job</code> branches on <code>managed_backend</code>: hython (Phase 1) or <code>_submit_pass_husk()</code>, which submits A, B, C with dependencies.</td></tr>
+<tr><td><code>wrapper.py</code></td><td>Builds <code>husk_wrapper_*.bat</code>: the same exact-build pick and OCIO logic as the legacy template, with the executable as a parameter (hython for A/C, husk for B).</td></tr>
+<tr><td><code>drivers.py</code></td><td><code>EXPORT_DRIVER_SCRIPT</code> and <code>DENOISE_DRIVER_SCRIPT</code>. The override, version-lock and renderer-detection logic is copied from <code>HYTHON_RENDER_DRIVER_SCRIPT</code> (which is not edited).</td></tr>
+<tr><td><code>test/test_farm_managed_husk.py</code></td><td>Job-file tests for A/B/C (dependencies, limit groups, delegate per renderer). Wrapper test for husk resolution.</td></tr>
+</table></div>
+<p>No change to <code>app_core.py</code> beyond the Phase 1 hook, and none to <code>ui/</code> in v1. The job window already lists jobs by <code>BatchName</code>; how the three sub-jobs appear there is checked in the parity run. Local mode is <b>not</b> changed.</p>
+
+<!-- ============================================================ -->
+<h2>9. Pros and cons</h2>
+
+<h3>Build style: alternate switch (chosen) vs editing the current path</h3>
+<div class="tablewrap"><table>
+<tr><th>Option</th><th>Pros</th><th>Cons</th></tr>
+<tr><td><b>Alternate managed mode (chosen)</b></td>
+  <td>Current renders cannot regress; proven by the identical-files test. Instant rollback. Can be tried on one artist's machine first.</td>
+  <td>Copied logic (wrapper, overrides, version lock) can drift: a fix made to the legacy driver must also be made in the managed copy. Legacy jobs get no license protection.</td></tr>
+<tr><td>Edit the current path</td>
+  <td>One code path, no duplication.</td>
+  <td>Every change risks the shipping farm path. Ruled out.</td></tr>
+</table></div>
+
+<h3>Rendering: chosen approach (export + husk) vs alternatives</h3>
+<div class="tablewrap"><table>
+<tr><th>Option</th><th>Pros</th><th>Cons</th></tr>
+<tr><td><b>Export + husk (chosen)</b></td>
+  <td>Core held for minutes per pass, not per frame. Uses the 160 idle Karma licenses. No full .hip reload per frame. Version resolved once.</td>
+  <td>Biggest change. Per-frame USD on disk. Three jobs per pass to monitor. RenderMan via standalone husk must be proven (S2/S3).</td></tr>
+<tr><td>Limit Groups only (Phase 1 alone)</td>
+  <td>Small and safe; fixes crashes and FX theft.</td>
+  <td>Farm capped at about 3 concurrent frames overnight.</td></tr>
+<tr><td>Buy Houdini Engine licenses <i>instead of</i> the code work</td>
+  <td>No code.</td>
+  <td>Ongoing cost. Still one Engine license per frame, so throughput is capped at the Engine count.</td></tr>
+<tr><td><b>Export + husk <i>plus</i> one Houdini Engine license</b> (recommended pairing)</td>
+  <td>Export and denoise run one at a time on the Engine license, so the farm needs <b>no Core or FX at all</b>. All 12 Core and 4 FX seats stay with artists, day and night. Daily control in ARC is then mostly the Karma and RenderMan limits.</td>
+  <td>Purchase cost. Exports queue behind each other (one at a time). Depends on S8 (Engine first, no fallback to Core).</td></tr>
+<tr><td>Deadline's own Houdini/husk plugins</td>
+  <td>Vendor-maintained.</td>
+  <td>The tool deliberately moved off the Houdini plugin (<code>submitter.py:465</code>). It would drop the exact-build pick, OCIO authority and ZRS denoise ordering.</td></tr>
+</table></div>
+
+<h3>Option: one Houdini Engine license</h3>
+<div class="card">
+<p>A license count is a count of processes running at once: one Engine license runs <b>one</b> <code>hython</code>/<code>hbatch</code> process at a time. It does not cover interactive Houdini sessions.</p>
+<div class="tablewrap"><table>
+<tr><th>Farm path</th><th>What one Engine license gives</th><th>Verdict</th></tr>
+<tr><td>Legacy / Phase 1 (hython renders every frame)</td><td>+1 frame rendering at a time without using Core. At about 20 min a frame, that is roughly 3 frames an hour, or about 35 a night. Every other frame still takes Core.</td><td class="bad">Not worth buying for this alone; does not stop the crashes</td></tr>
+<tr><td>Phase 3 (export + husk)</td><td><code>hython</code> runs only for the export (a few minutes per pass) and denoise, so one license handles on the order of 10&ndash;20 passes an hour, one after another. Frames render on the 159 free Karma Renderer licenses (and on RenderMan licenses).</td><td class="ok">High value: takes the farm off Core entirely</td></tr>
+</table></div>
+<p><b>How it plugs in (managed mode only, legacy untouched):</b> set <code>houdini_hython</code> = 1 in Deadline/ARC, and have the managed submitter put <code>HOUDINI_SCRIPT_LICENSE</code> into the <b>job environment</b> of the export and denoise jobs so <code>hython</code> asks for the Engine license. Legacy jobs don't get this variable, so they behave exactly as today.</p>
+<p><b>Global vs Local:</b> a Global Access License has no distance limit. If the farm and the license server are at one site, a Local Access License (up to 100 km) should be enough and should cost less. Choose Global only if remote sites or artists need it.</p>
+<p><b>Timing:</b> buy it to arrive with Phase 3, not before.</p>
+</div>
+
+<h3>Control surface: ARC vs alternatives</h3>
+<div class="tablewrap"><table>
+<tr><th>Option</th><th>Pros</th><th>Cons</th></tr>
+<tr><td><b>ARC Farm tab (chosen)</b></td>
+  <td>Production already uses ARC with role gating. Audit log. License usage next to the limit. Clamp protects artists.</td>
+  <td>ARC gains a Deadline dependency and network path (S6). One more service to keep running.</td></tr>
+<tr><td>Deadline Monitor directly</td>
+  <td>Nothing to build.</td>
+  <td>Production needs Deadline super-user rights. No audit, no license view, no safety clamp.</td></tr>
+<tr><td>Limit counts in launcher config</td>
+  <td>Simple.</td>
+  <td>Per-user config files; a change needs every artist to update. Not controllable by production.</td></tr>
+</table></div>
+
+<!-- ============================================================ -->
+<h2>10. Risks and rollback</h2>
+<div class="tablewrap"><table>
+<tr><th>Risk</th><th>Impact</th><th>Mitigation / rollback</th></tr>
+<tr><td>Managed copy drifts from the legacy driver/wrapper</td><td>A legacy fix is missing in managed mode</td><td>Each copied block carries a <code>COPIED FROM &lt;file:line&gt;</code> marker, and the tool's CLAUDE.md lists the copies: editing one means editing both.</td></tr>
+<tr><td>The hook at <code>app_core.py:3988</code> breaks legacy</td><td>All farm submits fail</td><td>Missing or unknown key falls to legacy. The golden-file test runs on every change.</td></tr>
+<tr><td>husk + RenderMan still takes a Houdini seat (S2)</td><td>RenderMan passes gain little</td><td>Measured in Phase 0. If so, RenderMan passes use the <code>houdini_hython</code> limit, Karma still benefits.</td></tr>
+<tr><td>Pixel mismatch hython vs husk (S4)</td><td>Wrong frames</td><td>Parity gate before turning on <code>render_backend=husk</code>; rollback = config value.</td></tr>
+<tr><td>Per-frame USD disk use (S5)</td><td>Share fills up</td><td>Write next to <code>_deadline_scripts</code>, non-flattened (references stay external); delete after the pass succeeds.</td></tr>
+<tr><td>Missing AOV folder makes husk exit 150</td><td>Failed frames</td><td>Export job creates every AOV folder up front (already a known husk behaviour, CLAUDE.md).</td></tr>
+<tr><td><code>hython</code> falls back to Core when the Engine license is busy (S8)</td><td>The farm takes Core seats again</td><td><code>houdini_hython</code> = 1 means only one hython job runs at a time, so it never needs a second license. Fallback only happens if something outside Deadline (for example a Maya Houdini Engine plugin) holds the Engine license.</td></tr>
+<tr><td>Limits too low</td><td>Renders don't finish overnight</td><td>Visible in ARC next to free seats; production raises it. Tasks wait rather than fail.</td></tr>
+<tr><td>Monolith divergence</td><td>Split package and <code>batchRender_v22.0_Beta_Testing.py</code> drift further</td><td>Decision D1 below.</td></tr>
+<tr><td>ARC unreachable</td><td>No daily changes</td><td>Farm runs on the last Deadline counts; Deadline Monitor remains the fallback.</td></tr>
+</table></div>
+
+<!-- ============================================================ -->
+<h2>11. Open decisions</h2>
+<ol>
+  <li><b>D1 &ndash; Monolith.</b> The tool's CLAUDE.md calls <code>batchRender_v22.0_Beta_Testing.py</code> the single source of truth. Do the changes go into the split package only (marked <code>DIVERGES FROM MONOLITH</code>, as recent fixes were), or into both?</li>
+  <li><b>D2 &ndash; Core seats for the farm</b> overnight and during the day, and the artist floor ARC must never go below.</li>
+  <li><b>D3 &ndash; RenderMan license count</b> (Pixar license server), for <code>rman_husk</code>.</li>
+  <li><b>D4 &ndash; Deadline Web Service</b>: is it running, and can ARC have an account with permission to edit limits?</li>
+  <li><b>D5 &ndash; Day/Night profiles</b> in v1, or manual changes first?</li>
+  <li><b>D8 &ndash; RenderHub (deferred 2026-10-07).</b> Lighting also reaches the farm through vinay.b's <code>zebu_renderhub</code> HDA (task script <code>Q:/METAL/renderfarm/deadline/renderhub/_task/farm_task_*.py</code>). Its jobs have <b>no LimitGroups</b>, so they take Core seats outside the <code>houdini_hython</code> limit and ARC's control. Options: add <code>LimitGroups=houdini_hython</code> to RenderHub's submit (recommended), a Deadline event plugin that stamps it on all lighting Houdini jobs, or accept it. Source location still to find.</li>
+  <li><b>D7 &ndash; Houdini Engine license.</b> Buy one (Local, or Global if remote sites need it) to arrive with Phase 3, after S8 passes? See the option card in section 9.</li>
+  <li><b>D6 &ndash; Confidential submitter split.</b> <code>app_core.py:84-95</code> notes that <code>submitter.py</code> is kept out of protected client builds and reached only through <code>func.deadline.remote</code>. <code>func/farm_managed/</code> holds the same kind of logic, so it must also be lazily imported (only inside the managed branch) and excluded from protected builds. Does Harshal agree, and should managed mode also get a <code>submit_mode="server"</code> route?</li>
+</ol>
+
+<!-- ============================================================ -->
+<h2>12. Order of work</h2>
+<ol>
+  <li>Partition the FX seats on the license server (you, now).</li>
+  <li>Phase 0 spike S1&ndash;S7: results go into this document.</li>
+  <li>Phase 1: <code>feat/farm-managed-mode</code> in PIPELINETOOLS. First capture the legacy golden files, then add the managed package and the hook. Create the three limits in Deadline. Try it on one lighter's machine with <code>farm_mode="managed"</code>.</li>
+  <li>Phase 2: <code>feat/arc-farm-tab</code> in PUNCHOUT (needs S6, D4).</li>
+  <li>Phase 3: <code>feat/farm-managed-husk</code> in PIPELINETOOLS, behind <code>managed_backend</code>; parity test on one show; then widen.</li>
+  <li>If S8 passes and D7 is approved: order one Houdini Engine license to arrive with Phase 3, then set <code>houdini_hython</code> = 1.</li>
+  <li>Wrap-up: lasting rules into each repo's CLAUDE.md, changelogs, delete this plan.</li>
+</ol>
+
+</main>
+</body>
+</html>

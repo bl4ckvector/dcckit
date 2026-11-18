@@ -1,0 +1,100 @@
+// qubeX Maya Shelf
+// Source this file in Maya to create the qubeX shelf.
+// evalDeferred ensures $gShelfTopLevel is ready before shelf creation runs.
+//
+// Expected icon files in config/icons/:
+//   qubeX_icon_toolkit.png   — Model Toolkit
+//   qubeX_icon_modelqc.png   — ModelQC
+//   qubeX_icon_plinth.png    — Plinth
+
+global string $gShelfTopLevel;
+
+
+// Returns the absolute path for a qubeX icon by name.
+// Resolution order:
+//   1. QUBEX_ICONS_PATH env var  (set by install_maya.py via userSetup.py)
+//   2. Production fallback        (Q:/METAL/.../QubeX/config/icons)
+global proc string getQubeXIconPath(string $iconName)
+{
+    string $dir = `getenv "QUBEX_ICONS_PATH"`;
+    if ($dir == "")
+        $dir = "Q:/METAL/tools/PIPELINETOOLS/MAYA/QubeX/config/icons";
+    return ($dir + "/" + $iconName);
+}
+
+
+global proc shelf_qubeX ()
+{
+    global string $gShelfTopLevel;
+
+    // Extend XBMLANGPATH with the qubeX icons directory so Maya's icon cache
+    // picks up icons by short name as well (useful for Maya's shelf editor).
+    string $iconDir = `getenv "QUBEX_ICONS_PATH"`;
+    if ($iconDir == "")
+        $iconDir = "Q:/METAL/tools/PIPELINETOOLS/MAYA/QubeX/config/icons";
+    string $xbm = `getenv "XBMLANGPATH"`;
+    if (!`gmatch $xbm ("*" + $iconDir + "*")`)
+        putenv "XBMLANGPATH" ($xbm + ";" + $iconDir);
+
+    // Delete existing shelf if it exists
+    if (`shelfLayout -exists "qubeX"`)
+        catch(`deleteUI "qubeX"`);
+
+    // Create the shelf
+    shelfLayout -p $gShelfTopLevel "qubeX";
+
+    // 1. ModelQC
+    shelfButton
+        -parent "qubeX"
+        -label "ModelQC"
+        -annotation "Launch ModelQC Asset Quality Checker"
+        -image  (getQubeXIconPath("qubeX_icon_validator.png"))
+        -image1 (getQubeXIconPath("qubeX_icon_validator.png"))
+        -command "from modelqc_pipeline.bootstrap import launch_modelqc; launch_modelqc()"
+        -sourceType "python";
+
+    // 2. Model Toolkit
+    shelfButton
+        -parent "qubeX"
+        -label "Model Toolkit"
+        -annotation "Launch QubeX Model Toolkit"
+        -image  (getQubeXIconPath("qubeX.png"))
+        -image1 (getQubeXIconPath("qubeX.png"))
+        -command "from model_pipeline.bootstrap import launch_model_toolkit; launch_model_toolkit()"
+        -sourceType "python";
+
+    // 3. qubeX Utils
+    shelfButton
+        -parent "qubeX"
+        -label "qubeX Utils"
+        -annotation "Utility for Transfer Attributes, Vertex Reorder, and Topo Symmetry operations"
+        -image  (getQubeXIconPath("qubeX_icon_utils.png"))
+        -image1 (getQubeXIconPath("qubeX_icon_utils.png"))
+        -command "from model_pipeline.bootstrap import launch_qubex_utils; launch_qubex_utils()"
+        -sourceType "python";
+
+    // 4. Rename Tool (rename + material ID naming)
+    shelfButton
+        -parent "qubeX"
+        -label "Rename Tool"
+        -annotation "Launch QubeX Rename Tool - rename objects and set material ID naming"
+        -image  (getQubeXIconPath("qubeX_icon_renameX.png"))
+        -image1 (getQubeXIconPath("qubeX_icon_renameX.png"))
+        -command "from model_pipeline.bootstrap import launch_rename_tool; launch_rename_tool()"
+        -sourceType "python";
+
+    // 5. Plinth (asset turntable / presentation dailies -- Maya/Plinth, on sys.path from PipelineTools)
+    shelfButton
+        -parent "qubeX"
+        -label "Plinth"
+        -annotation "Launch Plinth - turntable and presentation dailies with a live focus plane"
+        -image  (getQubeXIconPath("qubeX_icon_plinth.png"))
+        -image1 (getQubeXIconPath("qubeX_icon_plinth.png"))
+        -command "from daily_pipeline.bootstrap import show_daily_window; show_daily_window()"
+        -sourceType "python";
+
+    catch(`shelfLayout -e -selectTab "qubeX" $gShelfTopLevel`);
+    print("qubeX shelf created successfully!\n");
+}
+
+evalDeferred("shelf_qubeX()");

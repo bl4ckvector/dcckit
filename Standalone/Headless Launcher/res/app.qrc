@@ -1,0 +1,32 @@
+<!DOCTYPE RCC>
+<!--
+  Qt resource collection for the Headless Launcher.
+
+  Compiled to res_rc.py via:  pyside6-rcc res/app.qrc -o res_rc.py
+  (build.bat step 2 regenerates it). Importing res_rc registers these under the
+  ":/" virtual filesystem so the splash + icons load identically in the frozen
+  exe and in dev.
+
+  Icons live under /icons, fonts under /fonts. Paths are relative to this .qrc
+  file. Drop Montserrat-Medium.ttf / Montserrat-SemiBold.ttf into res/fonts/ and
+  uncomment the <file> lines below to bundle them; absent fonts fall back to
+  Segoe UI at runtime.
+-->
+<RCC version="1.0">
+  <qresource prefix="/icons">
+    <file alias="app_icon.ico">icons/app_icon.ico</file>
+    <file alias="Houdini--Streamline-Simple-Icons.png">icons/Houdini--Streamline-Simple-Icons.png</file>
+    <file alias="houdini_badge_flat.png">icons/houdini_badge_flat.png</file>
+    <file alias="houdini_swirl.png">icons/houdini_swirl.png</file>
+    <file alias="check_aqua.png">icons/check_aqua.png</file>
+    <file alias="icons8-settings-100.png">icons/icons8-settings-100.png</file>
+    <file alias="icons8-settings-50.png">icons/icons8-settings-50.png</file>
+    <file alias="network.png">icons/network.png</file>
+    <file alias="renderer_solaris.png">icons/renderer_solaris.png</file>
+    <file alias="renderer_karma.png">icons/renderer_karma.png</file>
+    <file alias="renderer_renderman.png">icons/renderer_renderman.png</file>
+  </qresource>
+  <qresource prefix="/fonts">
+    <file alias="Montserrat-Variable.ttf">fonts/Montserrat-Variable.ttf</file>
+  </qresource>
+</RCC>

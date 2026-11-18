@@ -1,0 +1,12 @@
+# SEQR core (seqr.core, seqr.farm) is stdlib only.
+# metal_api is optional and located automatically (METAL_API_PATH / DEV_METAL_API_PATH).
+
+# UI (phase 2)
+PySide6>=6.5
+
+# Tests
+pytest>=7.0
+pytest-cov>=4.0
+
+# Publish QC: empty-frame check on Storm PNGs (METAL's Python already has it)
+Pillow>=9.0

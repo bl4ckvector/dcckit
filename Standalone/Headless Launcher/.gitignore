@@ -1,0 +1,14 @@
+dist/
+build/
+__pycache__/
+*.pyc
+res_rc.py
+_build/
+*.log
+
+# Per-machine config (paths differ per workstation) - ship config.example.json instead
+config.json
+
+# Scratch / temp
+scratch/
+*.tmp

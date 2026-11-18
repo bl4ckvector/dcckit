@@ -1,0 +1,20 @@
+{
+    "houdini_path": "C:\\Program Files\\Side Effects Software\\Houdini 20.5.445",
+    "renderman_path": "C:\\Program Files\\Pixar\\RenderManProServer-26.3",
+    "analysis_timeout_sec": 1800,
+    "deadline": {
+        "pools": [
+            "lgt_houdini"
+        ],
+        "pool": "lgt_houdini",
+        "priority": 50,
+        "chunk_size": 1,
+        "server": "localhost",
+        "farm_mode": "legacy",
+        "limit_groups": {
+            "hython": "houdini_hython",
+            "karma": "karma_husk",
+            "rman": "rman_husk"
+        }
+    }
+}

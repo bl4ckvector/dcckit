@@ -62,3 +62,17 @@ def tool_path(tool_name: str, dcc: str = "maya") -> Optional[str]:
 
     candidate = "%s/%s" % (dcc_root(dcc), tool_name)
     return candidate if os.path.isdir(candidate) else None
+
+
+# -- back-compat with the pre-DCCKIT common_utils API ---------------------------
+# The migrated tools call these names (33+ call sites); keep them as thin aliases
+# over the DCCKIT-root resolution so no tool code has to change.
+def get_maya_tool_path(tool_name: str) -> Optional[str]:
+    """Deprecated alias for ``tool_path(tool_name, "maya")``."""
+    return tool_path(tool_name, "maya")
+
+
+def get_maya_root(tool_name: str = "RigX") -> Optional[str]:
+    """Deprecated alias: the Maya/ discovery root. ``tool_name`` is ignored (the old
+    signature resolved the root *via* a tool; DCCKIT knows it directly)."""
+    return dcc_root("maya")

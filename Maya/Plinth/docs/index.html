@@ -1,0 +1,740 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plinth User Guide</title>
+<style>
+:root {
+  --bg: #f6f6f4;
+  --surface: #ffffff;
+  --surface-2: #efefec;
+  --text: #1d1f22;
+  --muted: #5d6168;
+  --line: #dcdcd7;
+  --accent: #2f6fbf;
+  --accent-soft: rgba(47, 111, 191, 0.12);
+  --mark: #e0306a;
+  --mark-soft: rgba(224, 48, 106, 0.16);
+  --ok: #2e8b57;
+  --warn: #b7791f;
+  --code-bg: #f0f0ec;
+  --shadow: 0 1px 2px rgba(0,0,0,.06), 0 6px 24px rgba(0,0,0,.06);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #17181b;
+    --surface: #1f2124;
+    --surface-2: #26292d;
+    --text: #e6e6e3;
+    --muted: #9ba0a8;
+    --line: #34373c;
+    --accent: #6ea8f0;
+    --accent-soft: rgba(110, 168, 240, 0.14);
+    --mark: #ff4f86;
+    --mark-soft: rgba(255, 79, 134, 0.18);
+    --ok: #5cc28a;
+    --warn: #e0a84a;
+    --code-bg: #26292d;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 6px 24px rgba(0,0,0,.25);
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #17181b;
+  --surface: #1f2124;
+  --surface-2: #26292d;
+  --text: #e6e6e3;
+  --muted: #9ba0a8;
+  --line: #34373c;
+  --accent: #6ea8f0;
+  --accent-soft: rgba(110, 168, 240, 0.14);
+  --mark: #ff4f86;
+  --mark-soft: rgba(255, 79, 134, 0.18);
+  --ok: #5cc28a;
+  --warn: #e0a84a;
+  --code-bg: #26292d;
+  --shadow: 0 1px 2px rgba(0,0,0,.3), 0 6px 24px rgba(0,0,0,.25);
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 16px; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 15px/1.6 "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+code, kbd, pre { font-family: "Cascadia Mono", Consolas, "SF Mono", Menlo, monospace; font-size: 0.88em; }
+code { background: var(--code-bg); padding: 1px 5px; border-radius: 4px; }
+kbd {
+  background: var(--surface); border: 1px solid var(--line); border-bottom-width: 2px;
+  padding: 0 6px; border-radius: 4px; font-size: 0.82em; white-space: nowrap;
+}
+pre {
+  background: var(--code-bg); padding: 14px 16px; border-radius: 8px;
+  overflow-x: auto; line-height: 1.5; margin: 12px 0 18px;
+}
+pre code { background: none; padding: 0; }
+
+/* ---------- layout ---------- */
+.layout { display: grid; grid-template-columns: 240px minmax(0, 1fr); max-width: 1240px; margin: 0 auto; }
+nav.toc {
+  position: sticky; top: 0; align-self: start; height: 100vh; overflow-y: auto;
+  padding: 28px 18px 28px 24px; border-right: 1px solid var(--line);
+}
+nav.toc .brand { font-weight: 700; font-size: 18px; letter-spacing: .2px; }
+nav.toc .brand small { display: block; font-weight: 400; color: var(--muted); font-size: 12px; }
+nav.toc ol { list-style: none; padding: 0; margin: 20px 0 0; }
+nav.toc li a {
+  display: block; padding: 5px 10px; border-radius: 6px; color: var(--muted); font-size: 14px;
+}
+nav.toc li a:hover { background: var(--surface-2); color: var(--text); text-decoration: none; }
+nav.toc li a.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+nav.toc li.sub a { padding-left: 22px; font-size: 13px; }
+.theme-toggle {
+  margin-top: 22px; background: var(--surface); color: var(--muted);
+  border: 1px solid var(--line); border-radius: 6px; padding: 5px 10px; font: inherit; font-size: 13px; cursor: pointer;
+}
+main { padding: 36px 48px 80px; min-width: 0; }
+.content { max-width: 920px; }
+
+header.hero { margin-bottom: 34px; }
+header.hero .eyebrow { color: var(--accent); font-weight: 600; font-size: 13px; letter-spacing: .6px; text-transform: uppercase; }
+header.hero h1 { font-size: 40px; line-height: 1.1; margin: 6px 0 10px; letter-spacing: -.5px; }
+header.hero p.lede { font-size: 17px; color: var(--muted); max-width: 680px; margin: 0; }
+.meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.pill {
+  font-size: 12px; padding: 3px 10px; border-radius: 999px; background: var(--surface);
+  border: 1px solid var(--line); color: var(--muted);
+}
+
+section { margin-top: 56px; }
+section > h2 {
+  font-size: 26px; margin: 0 0 6px; letter-spacing: -.2px;
+  padding-top: 8px; border-top: 1px solid var(--line);
+}
+h3 { font-size: 18px; margin: 30px 0 8px; }
+p, li { max-width: 72ch; }
+.muted { color: var(--muted); }
+
+/* ---------- callouts ---------- */
+.note, .tip, .warn {
+  border-left: 3px solid var(--accent); background: var(--surface); padding: 10px 14px;
+  border-radius: 0 8px 8px 0; margin: 16px 0; box-shadow: var(--shadow); max-width: 72ch;
+}
+.tip { border-left-color: var(--ok); }
+.warn { border-left-color: var(--warn); }
+.note strong:first-child, .tip strong:first-child, .warn strong:first-child { display: block; margin-bottom: 2px; }
+
+/* ---------- steps ---------- */
+ol.steps { counter-reset: step; list-style: none; padding: 0; margin: 18px 0; }
+ol.steps > li {
+  counter-increment: step; position: relative; padding: 2px 0 14px 46px; max-width: 76ch;
+}
+ol.steps > li::before {
+  content: counter(step); position: absolute; left: 0; top: 0;
+  width: 30px; height: 30px; border-radius: 50%; background: var(--accent); color: #fff;
+  display: grid; place-items: center; font-weight: 700; font-size: 14px;
+}
+ol.steps > li::after {
+  content: ""; position: absolute; left: 14px; top: 34px; bottom: 2px; width: 2px; background: var(--line);
+}
+ol.steps > li:last-child::after { display: none; }
+
+/* ---------- annotated screenshots ---------- */
+.annotated { display: grid; grid-template-columns: minmax(0, 400px) minmax(0, 1fr); gap: 28px; align-items: start; margin: 18px 0 8px; }
+.annotated.wide { grid-template-columns: 1fr; }
+.shot { position: relative; border-radius: 10px; overflow: visible; }
+.shot img { display: block; width: 100%; height: auto; border-radius: 10px; box-shadow: var(--shadow); border: 1px solid var(--line); }
+.mark {
+  position: absolute; border: 2px solid var(--mark); border-radius: 5px;
+  background: transparent; transition: background .15s, box-shadow .15s; pointer-events: none;
+}
+.mark.point { border: none; width: 0; height: 0; }
+.mark .badge {
+  position: absolute; right: -11px; top: -11px; width: 22px; height: 22px; border-radius: 50%;
+  background: var(--mark); color: #fff; font-size: 12px; font-weight: 700;
+  display: grid; place-items: center; box-shadow: 0 1px 4px rgba(0,0,0,.35); border: 2px solid #fff;
+  pointer-events: auto; cursor: default;
+}
+.mark.point .badge { right: auto; left: -13px; top: -13px; width: 26px; height: 26px; font-size: 13px; }
+.mark.hot { background: var(--mark-soft); box-shadow: 0 0 0 4px var(--mark-soft); }
+.legend { list-style: none; padding: 0; margin: 0; }
+.legend li {
+  display: grid; grid-template-columns: 26px 1fr; gap: 10px; padding: 8px 10px; border-radius: 8px;
+  cursor: default; transition: background .15s;
+}
+.legend li:hover, .legend li.hot { background: var(--mark-soft); }
+.legend .n {
+  width: 22px; height: 22px; border-radius: 50%; background: var(--mark); color: #fff;
+  font-size: 12px; font-weight: 700; display: grid; place-items: center; margin-top: 2px;
+}
+.legend b { font-weight: 600; }
+.legend li p { margin: 2px 0 0; color: var(--muted); font-size: 14px; }
+
+figure { margin: 18px 0; }
+figcaption { color: var(--muted); font-size: 13px; margin-top: 8px; }
+figure img { display: block; width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--line); box-shadow: var(--shadow); }
+.strip { display: grid; gap: 10px; }
+.strip.c4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.strip.c5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.strip figure { margin: 0; }
+.strip img { border-radius: 6px; }
+.strip figcaption { text-align: center; font-size: 12px; margin-top: 4px; }
+
+/* ---------- tables ---------- */
+.table-wrap { overflow-x: auto; margin: 14px 0 18px; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; background: var(--surface); border-radius: 8px; overflow: hidden; box-shadow: var(--shadow); }
+th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { background: var(--surface-2); font-weight: 600; font-size: 13px; }
+tr:last-child td { border-bottom: none; }
+td code { white-space: nowrap; }
+
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin: 16px 0; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+.card h4 { margin: 0 0 4px; font-size: 15px; }
+.card p { margin: 0; font-size: 14px; color: var(--muted); }
+
+details { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; margin: 8px 0; max-width: 80ch; }
+details summary { cursor: pointer; font-weight: 600; }
+details p { margin: 8px 0 2px; }
+
+footer { margin-top: 64px; color: var(--muted); font-size: 13px; border-top: 1px solid var(--line); padding-top: 16px; }
+
+/* ---------- responsive ---------- */
+@media (max-width: 980px) {
+  .annotated { grid-template-columns: 1fr; }
+  .shot { max-width: 420px; }
+}
+@media (max-width: 820px) {
+  .layout { grid-template-columns: 1fr; }
+  nav.toc { position: static; height: auto; border-right: none; border-bottom: 1px solid var(--line); padding: 18px 16px; }
+  nav.toc ol { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 12px; }
+  nav.toc li.sub { display: none; }
+  main { padding: 24px 16px 60px; }
+  header.hero h1 { font-size: 32px; }
+  .strip.c4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .strip.c5 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media print {
+  nav.toc, .theme-toggle { display: none; }
+  .layout { display: block; }
+  main { padding: 0; }
+  section { break-inside: avoid-page; }
+}
+</style>
+</head>
+<body>
+<div class="layout">
+
+<nav class="toc" aria-label="Contents">
+  <div class="brand">Plinth <small>Asset Dailies for Maya · v0.1.0</small></div>
+  <ol>
+    <li><a href="#overview">Overview</a></li>
+    <li><a href="#launch">Launching Plinth</a></li>
+    <li><a href="#quickstart">Quick start</a></li>
+    <li><a href="#window">The window</a></li>
+    <li><a href="#rig">Rig tab</a></li>
+    <li class="sub"><a href="#rig-turntable">Turntable</a></li>
+    <li class="sub"><a href="#rig-poses">Poses</a></li>
+    <li><a href="#lens">Lens &amp; Focus tab</a></li>
+    <li class="sub"><a href="#lens-plane">Focus plane</a></li>
+    <li class="sub"><a href="#lens-keys">Focus keys</a></li>
+    <li><a href="#recipe">Recipe tab</a></li>
+    <li><a href="#daily">Daily tab</a></li>
+    <li class="sub"><a href="#daily-frames">Frame syntax</a></li>
+    <li class="sub"><a href="#daily-release">Releases</a></li>
+    <li><a href="#template">Template tab</a></li>
+    <li><a href="#troubleshooting">Troubleshooting</a></li>
+    <li><a href="#reference">Reference</a></li>
+  </ol>
+  <button class="theme-toggle" type="button" id="themeToggle">Toggle light / dark</button>
+</nav>
+
+<main>
+<div class="content">
+
+<header class="hero">
+  <div class="eyebrow">ZebuFX Pipeline · User Guide</div>
+  <h1>Plinth</h1>
+  <p class="lede">Turntables, posed camera angles and custom-frame dailies for assets, playblasted
+  through Viewport 2.0 with depth of field and sent to dailies through METAL. All from one window.</p>
+  <div class="meta">
+    <span class="pill">Maya 2024</span>
+    <span class="pill">METAL &gt; Tools</span>
+    <span class="pill">QubeX shelf</span>
+    <span class="pill">Model · Lookdev · Groom · any asset department</span>
+  </div>
+</header>
+
+<!-- ================================================================== -->
+<section id="overview">
+  <h2>Overview</h2>
+  <p>Plinth builds a presentation camera around your asset and shoots a daily from it. It never
+  moves or keys your model. The camera orbits instead, so it works on referenced or USD-proxy assets
+  too. While you set up the shot, a pink <b>focus plane</b> shows exactly where the lens is sharp.
+  The plane is left out of the playblast automatically.</p>
+
+  <div class="annotated wide" data-annotate>
+    <div class="shot" data-w="1280" data-h="720">
+      <img src="images/viewport_rig_outside.jpg" alt="Perspective view of the Plinth rig: the asset on a ground disc, the pink focus plane through it, and the Plinth camera off to the right with a line to the focus point" loading="lazy">
+      <span class="mark point" data-p="600,150"></span>
+      <span class="mark point" data-p="478,232"></span>
+      <span class="mark point" data-p="560,440"></span>
+      <span class="mark point" data-p="770,333"></span>
+      <span class="mark point" data-p="960,312"></span>
+    </div>
+    <ol class="legend">
+      <li><span class="n">1</span><div><b>Focus plane</b><p>Sits at the camera's focus distance, sized to the frame. It follows camera moves, lens changes and focus keys live. It never renders and never appears in the daily.</p></div></li>
+      <li><span class="n">2</span><div><b>Your asset</b><p>Never moved or keyed. Framing is solved from the selection's bounding box.</p></div></li>
+      <li><span class="n">3</span><div><b>Ground disc</b> <span class="muted">(optional)</span><p><code>Plinth_TT_ground</code>, at the bottom of the bounding box. Toggle it from the Rig tab at any time.</p></div></li>
+      <li><span class="n">4</span><div><b>Focus line</b><p>Runs from the camera to the focus point, so you can read the focus distance at a glance.</p></div></li>
+      <li><span class="n">5</span><div><b>Plinth_TT_cam</b><p>The daily camera. On a turntable it orbits the grid origin. Poses are keyed on it after the turn.</p></div></li>
+    </ol>
+  </div>
+
+  <div class="cards">
+    <div class="card"><h4>Turntable</h4><p>A full 360° orbit, framed so the asset stays in the 16:9 frame the whole way round.</p></div>
+    <div class="card"><h4>Pose camera</h4><p>The same rig standing still. Key hand-picked angles, and each one holds for a set number of frames.</p></div>
+    <div class="card"><h4>Turntable + poses</h4><p>A turn followed by held hero angles, in one daily.</p></div>
+    <div class="card"><h4>Custom frames</h4><p>Any camera, any frames: <code>1001-1010, 1050, 1100-1200x10</code>.</p></div>
+  </div>
+</section>
+
+<!-- ================================================================== -->
+<section id="launch">
+  <h2>Launching Plinth</h2>
+  <p>Plinth has no shelf of its own. Open it from either place:</p>
+  <ul>
+    <li><b>METAL menu:</b> <b>METAL &gt; Tools &gt; Plinth (Asset Dailies)</b>.</li>
+    <li><b>QubeX shelf:</b> the <b>Plinth</b> button.</li>
+  </ul>
+  <p>Every launch reloads the tool first, so you always get the latest deployed version without
+  restarting Maya. Opening it again replaces the window that is already open.</p>
+  <p>Click the round <b>i</b> button in the top-right corner of the window at any time to open this guide.</p>
+  <div class="note"><strong>Launch Maya from METAL with a job</strong>Without a METAL job-in, Plinth still builds rigs
+  and writes playblasts, but <b>Submit to dailies</b>, <b>Release Camera</b>, <b>Release Template</b> and the
+  <b>Template</b> tab are disabled. The status line at the bottom of the window shows which context you are in.</div>
+</section>
+
+<!-- ================================================================== -->
+<section id="quickstart">
+  <h2>Quick start: a turntable daily</h2>
+  <ol class="steps">
+    <li><b>Select the asset</b> in the viewport or Outliner. Select the top group to frame everything.</li>
+    <li>On the <b>Rig</b> tab, leave <i>Type</i> on <b>Turntable</b>, set <b>Frames per turn</b> (120 is a
+      5-second turn at 24 fps) and the <b>Start Frame</b>, then click <b>Build Turntable</b>. The viewport now looks
+      through <code>Plinth_TT_cam</code> and the timeline covers the turn.</li>
+    <li>On <b>Lens &amp; Focus</b>, tick <b>Show focus plane</b>, keep the asset selected and click
+      <b>Focus on Selected</b>. Lower the <b>F-Stop</b> for a shallower look. Scrub the timeline to check the asset stays sharp.</li>
+    <li><i>Optional:</i> add held angles after the turn. On <b>Rig &gt; Poses</b>, click <b>Next Pose</b>, frame the shot, then <b>Key Pose</b>.</li>
+    <li><i>Optional:</i> on <b>Recipe</b>, shoot chosen frames in several viewport modes (wireframe, shaded, lit…).</li>
+    <li>On <b>Daily</b>, choose the <b>Type</b> and <b>For</b>, write a short <b>Description</b> and click
+      <b>Make Daily</b>. Plinth playblasts, opens the movie in RV, and submits it to METAL dailies with slate and burn-in.</li>
+  </ol>
+  <div class="strip c4">
+    <figure><img src="images/daily_turn_1.jpg" alt="Turntable frame 1001, front view" loading="lazy"><figcaption>1001 · 0°</figcaption></figure>
+    <figure><img src="images/daily_turn_2.jpg" alt="Turntable frame 1031, side view" loading="lazy"><figcaption>1031 · 90°</figcaption></figure>
+    <figure><img src="images/daily_turn_3.jpg" alt="Turntable frame 1061, back view" loading="lazy"><figcaption>1061 · 180°</figcaption></figure>
+    <figure><img src="images/daily_turn_4.jpg" alt="Turntable frame 1091, other side" loading="lazy"><figcaption>1091 · 270°</figcaption></figure>
+  </div>
+  <p class="muted" style="font-size:13px">Frames from a real Plinth playblast: 120-frame turn, Front fit, 8° elevation, ground disc on. The playblast panel shows geometry only: no grid, HUD, curves, cameras or focus plane.</p>
+</section>
+
+<!-- ================================================================== -->
+<section id="window">
+  <h2>The window</h2>
+  <p>The camera row and lens readout sit above five tabs. The tabs are in the order you normally work:
+  <b>Rig → Lens &amp; Focus → Recipe → Daily → Template</b>. Every tab works on the camera picked in the camera row.</p>
+  <div class="annotated" data-annotate>
+    <div class="shot" data-w="500" data-h="760">
+      <img src="images/tab_rig.png" alt="Plinth window showing the camera row, lens readout, tab bar and status line" loading="lazy">
+      <span class="mark" data-r="8,58,484,29"></span>
+      <span class="mark" data-r="120,92,260,19"></span>
+      <span class="mark" data-r="8,115,338,29"></span>
+      <span class="mark" data-r="150,696,200,19"></span>
+      <span class="mark" data-r="464,2,28,28"></span>
+    </div>
+    <ol class="legend">
+      <li><span class="n">1</span><div><b>Camera</b><p>The camera every tab works on. <b>Active View</b> picks the camera of the viewport you last clicked. Click <b>Refresh</b> after creating or renaming cameras. Building a rig selects <code>Plinth_TT_cam</code> automatically.</p></div></li>
+      <li><span class="n">2</span><div><b>Lens readout</b><p>Live focal length, f-stop and focus distance at the current frame, read from the scene four times a second. <i>(keyed)</i> means focus is animated.</p></div></li>
+      <li><span class="n">3</span><div><b>Tabs</b><p>Rig, Lens &amp; Focus, Recipe, Daily, Template.</p></div></li>
+      <li><span class="n">4</span><div><b>Status line</b><p>Green for success, red for problems, blue for information. When the window opens it shows the METAL context (or <i>No METAL context — playblast only</i>).</p></div></li>
+      <li><span class="n">5</span><div><b>User guide</b><p>The round <b>i</b> in the banner opens this guide in your web browser.</p></div></li>
+    </ol>
+  </div>
+  <div class="tip"><strong>Everything is undoable</strong>Building a rig, keying poses, keying focus and loading a release
+  are each a single undo step. Use <kbd>Ctrl</kbd>+<kbd>Z</kbd> as usual.</div>
+</section>
+
+<!-- ================================================================== -->
+<section id="rig">
+  <h2>Rig tab</h2>
+  <p>Build the daily camera, or point Plinth at a turntable controller already in your scene, then
+  add held poses.</p>
+  <div class="annotated" data-annotate>
+    <div class="shot" data-w="500" data-h="760">
+      <img src="images/tab_rig.png" alt="Rig tab: Camera Rig group with type, framing, frames per turn, start frame, elevation, fit margin, ground disc and Build Turntable; Poses group with hold, Next Pose, Key Pose, Remove Pose" loading="lazy">
+      <span class="mark" data-r="20,174,470,22"></span>
+      <span class="mark" data-r="113,196,124,29"></span>
+      <span class="mark" data-r="113,228,124,29"></span>
+      <span class="mark" data-r="22,260,215,125"></span>
+      <span class="mark" data-r="111,387,94,22"></span>
+      <span class="mark" data-r="25,413,450,29"></span>
+      <span class="mark" data-r="22,513,205,29"></span>
+      <span class="mark" data-r="25,547,450,29"></span>
+      <span class="mark" data-r="25,581,180,28"></span>
+    </div>
+    <ol class="legend">
+      <li><span class="n">1</span><div><b>Build around selection / Existing controller</b><p>Build a new Plinth rig, or use an animated controller already in the scene. With a controller, Plinth shoots its whole key range.</p></div></li>
+      <li><span class="n">2</span><div><b>Type</b><p><b>Turntable</b> orbits the asset. <b>Pose camera</b> is the same rig with no spin, for keyed angles only.</p></div></li>
+      <li><span class="n">3</span><div><b>Framing</b><p><b>Front fit</b> (default) aims at the selection's centre, so frame one is a centred front shot. <b>Axis fit</b> aims at the turntable axis (grid origin) at the selection's mid height.</p></div></li>
+      <li><span class="n">4</span><div><b>Frames per turn · Start Frame · Elevation · Fit Margin</b><p>The turn length in frames (both ends are shot, and the timeline is set to them), the first frame, the camera's tilt in degrees, and the padding around the asset (1.10 = 10%).</p></div></li>
+      <li><span class="n">5</span><div><b>Ground disc</b><p>A disc under the asset. The disc is always built; this box only shows or hides it, before or after building.</p></div></li>
+      <li><span class="n">6</span><div><b>Build / Remove</b><p>Builds <code>Plinth_TT_GRP</code> and looks through its camera. Building again replaces the old rig. <b>Remove</b> deletes the rig.</p></div></li>
+      <li><span class="n">7</span><div><b>Hold (frames)</b><p>How long each pose holds in the daily (default 24). Stored on the rig, so it travels with a released template.</p></div></li>
+      <li><span class="n">8</span><div><b>Next Pose · Key Pose · Remove Pose</b><p>The pose workflow. See <a href="#rig-poses">Poses</a> below.</p></div></li>
+      <li><span class="n">9</span><div><b>Pose summary</b><p>The frames poses are keyed on, and the full range a <i>Plinth camera</i> daily will shoot.</p></div></li>
+    </ol>
+  </div>
+
+  <h3 id="rig-turntable">How the turntable is framed</h3>
+  <ul>
+    <li>The rig pivots at the <b>grid origin</b>. Centre your asset on the origin for an even spin.</li>
+    <li>The camera pulls back only as far as it needs to keep every corner of the selection's bounding box
+      inside the 16:9 frame for the <b>whole</b> turn. It doesn't use Maya's <code>front</code> camera.</li>
+    <li>The lens lives on <code>Plinth_TT_GRP</code> (Focal Length, F Stop, Focus Distance) and drives the camera.
+      The group's own transform channels are locked and hidden. To key the lens by hand, use
+      <b>Select Lens Controls</b> on the Lens &amp; Focus tab and key those attributes in the Channel Box.</li>
+  </ul>
+
+  <h3 id="rig-poses">Poses: held camera angles</h3>
+  <p>A pose is a stepped key on the camera's position, rotation and lens. It holds for <b>Hold</b> frames.
+  Poses work on both rig types: after the turn on a turntable, or on their own with a pose camera.</p>
+  <ol class="steps">
+    <li>Click <b>Next Pose</b>. The timeline jumps to the first free frame after the turn and the last pose's hold,
+      and stretches to show the new hold. Plinth also keys the <b>rest pose</b> (the camera and lens at the start frame),
+      so your new angle can't change the turn.</li>
+    <li>Frame the angle <b>through <code>Plinth_TT_cam</code></b> with Maya's normal camera tools
+      (<kbd>Alt</kbd>+drag tumble, track, dolly). Adjust focal length, f-stop and focus on the Lens &amp; Focus tab if needed.</li>
+    <li>Click <b>Key Pose</b>. The camera's position, angle and lens are keyed at the current frame.</li>
+    <li>Repeat for more angles. To delete one, go to its frame and click <b>Remove Pose</b>.</li>
+  </ol>
+  <div class="warn"><strong>"Click Next Pose first"</strong>Key Pose refuses any frame other than the rest frame until
+  Next Pose has keyed the rest camera and lens. Otherwise the first pose's lens key would change the lens
+  across the whole turn. The rest pose itself can't be removed. Rebuild the rig to change it.</div>
+</section>
+
+<!-- ================================================================== -->
+<section id="lens">
+  <h2>Lens &amp; Focus tab</h2>
+  <div class="annotated" data-annotate>
+    <div class="shot" data-w="500" data-h="760">
+      <img src="images/tab_lens.png" alt="Lens and Focus tab: focal length, f-stop, focus distance fields, Key Lens, Select Lens Controls, Focus on Selected, Show focus plane; Focus Keys group with target, key at mode and Key Focus on Target" loading="lazy">
+      <span class="mark" data-r="22,172,216,97"></span>
+      <span class="mark" data-r="25,272,222,29"></span>
+      <span class="mark" data-r="253,272,222,29"></span>
+      <span class="mark" data-r="25,306,325,29"></span>
+      <span class="mark" data-r="354,308,123,24"></span>
+      <span class="mark" data-r="22,371,455,31"></span>
+      <span class="mark" data-r="22,405,455,31"></span>
+      <span class="mark" data-r="25,441,450,29"></span>
+    </div>
+    <ol class="legend">
+      <li><span class="n">1</span><div><b>Focal Length · F-Stop · Focus Distance</b><p>Edit the picked camera's lens. If an attribute is animated, editing it sets a key at the current frame. Otherwise the value is simply set. Lower f-stop gives shallower depth of field.</p></div></li>
+      <li><span class="n">2</span><div><b>Key Lens</b><p>Keys all three lens values at the current frame, as they are.</p></div></li>
+      <li><span class="n">3</span><div><b>Select Lens Controls</b><p>Selects <code>Plinth_TT_GRP</code>, whose lens attributes drive the Plinth camera, so you can key them in the Channel Box or Graph Editor.</p></div></li>
+      <li><span class="n">4</span><div><b>Focus on Selected</b><p>Sets the focus distance to the centre of the selection's bounding box at the current frame.</p></div></li>
+      <li><span class="n">5</span><div><b>Show focus plane</b><p>Toggles the pink focus guide. It follows whichever camera is picked.</p></div></li>
+      <li><span class="n">6</span><div><b>Target</b><p>Select what must stay sharp (head, eyes, teeth) and click <b>Use Selected</b>.</p></div></li>
+      <li><span class="n">7</span><div><b>Key At</b><p><b>Every N frames</b> across the daily, <b>Every daily frame</b>, or <b>Rig keys (turn + poses)</b>, i.e. the frames the rig is already keyed on.</p></div></li>
+      <li><span class="n">8</span><div><b>Key Focus on Target</b><p>Re-measures the target at every key frame and keys the focus distance, so it stays sharp while the camera or the creature moves.</p></div></li>
+    </ol>
+  </div>
+
+  <h3 id="lens-plane">Reading the focus plane</h3>
+  <figure>
+    <img src="images/viewport_focus_plane.jpg" alt="View through the Plinth camera with the pink focus plane cutting through the asset: the parts of the body in front of the plane are grey, the parts behind are tinted pink" loading="lazy">
+    <figcaption>Looking through <code>Plinth_TT_cam</code>. The translucent plane is the plane of sharpest focus. Untinted geometry is in front of it and pink-tinted geometry is behind it. Where the plane cuts the asset is where the daily is sharpest.</figcaption>
+  </figure>
+  <ul>
+    <li>The plane is a live node network (no scriptJobs). It updates as you move the camera, change focal length, scrub through focus keys or switch cameras.</li>
+    <li>It always stays upright and faces the camera, sized to fill the frame at the focus distance.</li>
+    <li>It is display-only and non-renderable, and Plinth hides it during the playblast. You can leave it on while you make the daily.</li>
+  </ul>
+
+  <h3 id="lens-keys">Keeping a moving target sharp</h3>
+  <p>Depth of field at low f-stops is unforgiving on a turntable: the face moves closer and further as the
+  camera orbits. Pick the face as the <b>Target</b>, choose <b>Every N frames</b> (16 works well for a
+  120-frame turn) or <b>Rig keys</b>, and click <b>Key Focus on Target</b>. Frames where the target is
+  behind the camera are skipped and listed in the result.</p>
+</section>
+
+<!-- ================================================================== -->
+<section id="recipe">
+  <h2>Recipe tab</h2>
+  <p>A recipe shoots chosen frames once per <b>viewport mode</b>, one mode after another. For example, each pose
+  can be shown as wireframe, then smooth shaded, then lit. Frames outside the recipe are shot
+  <b>Textured</b>, the normal daily look. The recipe is saved in your Maya prefs and remembered between sessions.</p>
+  <div class="annotated" data-annotate>
+    <div class="shot" data-w="500" data-h="760">
+      <img src="images/tab_recipe.png" alt="Recipe tab: shoot with this recipe checkbox, list of viewport modes with Up and Down buttons, frames per mode, Apply To options and a preview of the movie length" loading="lazy">
+      <span class="mark" data-r="23,157,190,22"></span>
+      <span class="mark" data-r="33,206,373,77"></span>
+      <span class="mark" data-r="412,206,55,63"></span>
+      <span class="mark" data-r="30,288,224,29"></span>
+      <span class="mark" data-r="31,384,438,24"></span>
+      <span class="mark" data-r="30,409,437,29"></span>
+      <span class="mark" data-r="23,452,410,28"></span>
+    </div>
+    <ol class="legend">
+      <li><span class="n">1</span><div><b>Shoot the daily with this recipe</b><p>Turns the recipe on for Make Daily. When off, every frame is shot once, Textured.</p></div></li>
+      <li><span class="n">2</span><div><b>Viewport modes</b><p>Tick the modes to shoot and drag them into order: Wireframe, Wireframe on Shaded, Smooth Shaded, Textured, Lit.</p></div></li>
+      <li><span class="n">3</span><div><b>Up / Down</b><p>Reorder the selected mode without dragging.</p></div></li>
+      <li><span class="n">4</span><div><b>Frames per mode</b><p>How many movie frames each mode holds on each recipe frame.</p></div></li>
+      <li><span class="n">5</span><div><b>Apply To</b><p><b>Every daily frame</b>, <b>Pose frames</b> (the frame each pose is keyed on; its hold frames stay Textured), or <b>These frames</b>.</p></div></li>
+      <li><span class="n">6</span><div><b>Frames</b><p>For <i>These frames</i>, e.g. <code>1001, 1025, 1049</code>. Every frame listed must be part of the daily.</p></div></li>
+      <li><span class="n">7</span><div><b>Preview</b><p>What Make Daily will shoot, or why it can't.</p></div></li>
+    </ol>
+  </div>
+
+  <div class="strip c5">
+    <figure><img src="images/recipe_wireframe.jpg" alt="Pose shot in Wireframe mode" loading="lazy"><figcaption>Wireframe</figcaption></figure>
+    <figure><img src="images/recipe_wireOnShaded.jpg" alt="Pose shot in Wireframe on Shaded mode" loading="lazy"><figcaption>Wireframe on Shaded</figcaption></figure>
+    <figure><img src="images/recipe_shaded.jpg" alt="Pose shot in Smooth Shaded mode" loading="lazy"><figcaption>Smooth Shaded</figcaption></figure>
+    <figure><img src="images/recipe_textured.jpg" alt="Pose shot in Textured mode" loading="lazy"><figcaption>Textured</figcaption></figure>
+    <figure><img src="images/recipe_lit.jpg" alt="Pose shot in Lit mode with scene lights and shadows" loading="lazy"><figcaption>Lit</figcaption></figure>
+  </div>
+  <p class="muted" style="font-size:13px">One pose frame shot in all five modes. This model has no textures, so Textured looks the same as Smooth Shaded.</p>
+
+  <h3>How long will the movie be?</h3>
+  <p>In the screenshot above, the daily is a 120-frame turn plus one 24-frame pose (<b>144</b> daily frames). The recipe
+  shoots the one pose frame in 5 modes × 12 frames = 60 movie frames, and the other 143 frames once each:
+  <b>203</b> movie frames. The movie can be longer than the scene range. The daily's frame range and any released
+  camera still use scene frames.</p>
+  <div class="warn"><strong>Lit needs a light</strong><b>Lit</b> uses the scene's own lights, with shadows. If there is no
+  light in the scene it would shoot black, so Make Daily refuses. Add a light or untick Lit.</div>
+</section>
+
+<!-- ================================================================== -->
+<section id="daily">
+  <h2>Daily tab</h2>
+  <div class="annotated" data-annotate>
+    <div class="shot" data-w="500" data-h="760">
+      <img src="images/tab_daily.png" alt="Daily tab: shoot Plinth camera or custom frames, frames field, resolution, type, for, description, submit to dailies, open in RV, release camera, release template and Make Daily" loading="lazy">
+      <span class="mark" data-r="45,172,258,24"></span>
+      <span class="mark" data-r="45,197,430,29"></span>
+      <span class="mark" data-r="25,229,198,95"></span>
+      <span class="mark" data-r="25,325,450,64"></span>
+      <span class="mark" data-r="25,391,450,20"></span>
+      <span class="mark" data-r="25,409,450,20"></span>
+      <span class="mark" data-r="27,435,446,38"></span>
+    </div>
+    <ol class="legend">
+      <li><span class="n">1</span><div><b>Shoot</b><p><b>Plinth camera</b> shoots the rig's whole range: the turn plus every pose through its hold (or an existing controller's key range). <b>Custom frames</b> shoots the frames you type, through any camera.</p></div></li>
+      <li><span class="n">2</span><div><b>Frames</b><p>For Custom frames. See <a href="#daily-frames">frame syntax</a>. Gaps are fine: the frames are joined into one clip.</p></div></li>
+      <li><span class="n">3</span><div><b>Resolution · Type · For</b><p>1920×1080 or 1280×720. The daily type (asset types listed first, default <code>assetDaily</code>) and audience (internal / client) come from METAL's daily config.</p></div></li>
+      <li><span class="n">4</span><div><b>Description</b><p>Your note to review. Plinth adds what was shot and the lens to the slate, e.g. <i>Turntable + Poses 1001-1144 (144f, 1 pose) | Plinth_TT_cam | 35mm | f/5.6 | focus keyed</i>.</p></div></li>
+      <li><span class="n">5</span><div><b>Submit to dailies · Open in RV</b><p>Submit sends the movie to METAL dailies, with the same slate, versioning and registration as METAL Playblast. It is only available with a METAL job-in. Open in RV opens the movie for a check.</p></div></li>
+      <li><span class="n">6</span><div><b>Release Camera · Release Template</b><p>After a good playblast, also release the baked USD camera and/or the rig template for automation. Asset jobs only. See <a href="#daily-release">Releases</a>.</p></div></li>
+      <li><span class="n">7</span><div><b>Make Daily</b><p>Playblasts, encodes the mp4, runs the ticked releases, opens RV and submits. The cursor shows busy while it playblasts.</p></div></li>
+    </ol>
+  </div>
+
+  <h3>What Make Daily does</h3>
+  <ol>
+    <li>Works out the frames (and the recipe's shots, if the recipe is on).</li>
+    <li>If submitting, checks the scene matches the METAL job and asks before continuing if it doesn't.</li>
+    <li>Playblasts each frame through a private viewport with geometry only, anti-aliasing and depth of field, overscan off and the focus plane hidden. Your own viewports are left untouched.</li>
+    <li>Encodes an H.264 mp4 at the scene's frame rate to
+      <code>{dailies folder}/{scene}_{type}_{mode}_playblast.mp4</code>, where <i>mode</i> is
+      <code>turntable</code>, <code>poses</code>, <code>turntablePoses</code> or <code>frames</code>.</li>
+    <li>Runs the ticked releases. A failed release is reported but doesn't stop the daily.</li>
+    <li>Opens RV, then submits through METAL with a progress dialog and reports the result.</li>
+  </ol>
+  <p class="muted">Without METAL, the movie goes next to your scene in a <code>dailies</code> folder (or your TEMP folder for an unsaved scene), and a message box shows the path.</p>
+
+  <h3 id="daily-frames">Frame syntax</h3>
+  <div class="table-wrap"><table>
+    <thead><tr><th>You type</th><th>Frames shot</th></tr></thead>
+    <tbody>
+      <tr><td><code>1001</code></td><td>1001</td></tr>
+      <tr><td><code>1001-1010</code></td><td>1001 to 1010, every frame</td></tr>
+      <tr><td><code>1100-1200x10</code></td><td>Every 10th frame: 1100, 1110 … 1200 (the end frame is always included)</td></tr>
+      <tr><td><code>1001-1010, 1050, 1100-1200x10</code></td><td>Any mix, separated by commas or spaces. Duplicates are removed and frames are sorted.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3 id="daily-release">Releases for automation</h3>
+  <p>Releases are versioned under the asset's <code>daily</code> folder of the current METAL job. Each one has a
+  <code>.json</code> sidecar recording frames, fps and the source scene.</p>
+<pre><code>{asset}/daily/
+├── camera/v003/{asset}_dailyCam_v003.usd              baked camera, world space, per frame
+│                                                    animated lens, cm, 16:9 aperture
+└── template/maya/v003/{asset}_dailyTemplate_v003.ma   Plinth_TT_GRP only: camera, turn,
+                                                     poses, lens keys, ground. No model.</code></pre>
+  <p>Use them to give a new version of the asset exactly the same daily. See the <a href="#template">Template tab</a>.</p>
+</section>
+
+<!-- ================================================================== -->
+<section id="template">
+  <h2>Template tab</h2>
+  <p>Load a released template or camera onto whatever model is in your scene, check the shot, and make the
+  daily. This is the quickest way to give every version of an asset the same turntable.</p>
+  <div class="annotated" data-annotate>
+    <div class="shot" data-w="500" data-h="760">
+      <img src="images/tab_template.png" alt="Template tab: releases folder, Turntable Template group with Load Template, Baked Camera group with Load Camera, Daily group with Make Daily, and Refresh Releases" loading="lazy">
+      <span class="mark" data-r="23,157,454,19"></span>
+      <span class="mark" data-r="25,180,450,92"></span>
+      <span class="mark" data-r="25,280,450,80"></span>
+      <span class="mark" data-r="33,411,434,36"></span>
+      <span class="mark" data-r="23,461,454,29"></span>
+    </div>
+    <ol class="legend">
+      <li><span class="n">1</span><div><b>Releases folder</b><p>The current asset job's <code>daily</code> folder. Without a METAL asset job, this tab can't list releases.</p></div></li>
+      <li><span class="n">2</span><div><b>Turntable Template</b><p>Pick a version and click <b>Load Template</b>. The whole rig (camera, turn, poses, lens keys, ground) is rebuilt around the model in this scene. It replaces any Plinth rig already here, after asking.</p></div></li>
+      <li><span class="n">3</span><div><b>Baked Camera</b><p><b>Load Camera</b> imports the released USD camera as <code>Plinth_release_cam</code>. It shoots its own frame range, and the Daily tab switches to Custom frames.</p></div></li>
+      <li><span class="n">4</span><div><b>Make Daily</b><p>Same as the Daily tab's button, and uses that tab's type, resolution, description and submit settings.</p></div></li>
+      <li><span class="n">5</span><div><b>Refresh Releases</b><p>Re-reads the folder, e.g. after someone else releases.</p></div></li>
+    </ol>
+  </div>
+  <div class="tip"><strong>Template or camera?</strong>Use the <b>template</b> when the model may have changed size
+  or you want to keep editing (adjust focus, add poses). Use the <b>camera</b> when the daily must match a
+  previous one exactly, frame for frame.</div>
+</section>
+
+<!-- ================================================================== -->
+<section id="troubleshooting">
+  <h2>Troubleshooting</h2>
+  <details><summary>"Select the asset to frame the turntable on."</summary>
+    <p>Build needs a selection. Select the model's top group (or the parts to frame) and click Build again.</p></details>
+  <details><summary>Submit to dailies / Release checkboxes are greyed out</summary>
+    <p>Maya wasn't launched from METAL with a job (releases also need an <i>asset</i> job). Hover the checkbox for the reason.
+    Relaunch from METAL. You can still make a playblast without one.</p></details>
+  <details><summary>"Click Next Pose first: it keeps the rest camera and lens…"</summary>
+    <p>You tried to key a pose without Next Pose. Click Next Pose, frame the angle, then Key Pose. See <a href="#rig-poses">Poses</a>.</p></details>
+  <details><summary>"That is the camera's rest pose. Rebuild the rig to change it."</summary>
+    <p>Remove Pose won't delete the first key, because the turn needs it. Rebuild the rig to change the starting angle.</p></details>
+  <details><summary>"… is driven by …; edit the driver instead."</summary>
+    <p>The lens attribute is controlled by something other than keys (a constraint, expression or rig). Plinth won't fight it.
+    Change the driver, or pick a different camera.</p></details>
+  <details><summary>"The recipe's Lit mode uses the scene's lights, and the scene has none"</summary>
+    <p>Add a light (a directional light is enough) or untick <b>Lit</b> on the Recipe tab.</p></details>
+  <details><summary>"Recipe frame … is not in the daily's frames."</summary>
+    <p>A frame in <i>These frames</i> isn't part of what the Daily tab shoots. Fix the list, or widen the daily.</p></details>
+  <details><summary>"The recipe applies to poses, but no pose is keyed."</summary>
+    <p>Key at least one pose on the Rig tab, or switch Apply To to <i>Every daily frame</i>.</p></details>
+  <details><summary>Focus keys report "Skipped (target behind camera)"</summary>
+    <p>At those frames the target was behind the camera, so there was nothing to focus on. Usually harmless. Check those frames by scrubbing.</p></details>
+  <details><summary>"FFmpeg not found at Q:\METAL\softwares\Frameworks\FFmpeg\bin\ffmpeg.exe"</summary>
+    <p>The Q: drive isn't mapped or FFmpeg is missing. Plinth checks for FFmpeg before playblasting, so no time is wasted. Contact pipeline.</p></details>
+  <details><summary>The daily is soft or blurry</summary>
+    <p>Depth of field is on in the playblast. Raise the F-Stop, use <b>Focus on Selected</b>, or key focus on the face. Turn on the focus plane and scrub. Wherever the plane doesn't cut through the face, it will be soft.</p></details>
+  <details><summary>A scene from the old DailyX tool</summary>
+    <p>Rigs named <code>DailyX_TT_*</code> are renamed to <code>Plinth_TT_*</code> automatically when the window opens.</p></details>
+</section>
+
+<!-- ================================================================== -->
+<section id="reference">
+  <h2>Reference</h2>
+  <h3>Scene nodes Plinth creates</h3>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Node</th><th>What it is</th></tr></thead>
+    <tbody>
+      <tr><td><code>Plinth_TT_GRP</code></td><td>Rig root. Holds the keyable lens controls (Focal Length, F Stop, Focus Distance) and Pose Hold. Its transform is locked.</td></tr>
+      <tr><td><code>Plinth_TT_spin</code></td><td>Rotates the camera around the grid origin (turntables only).</td></tr>
+      <tr><td><code>Plinth_TT_cam</code></td><td>The daily camera. Poses are stepped keys on its translate/rotate.</td></tr>
+      <tr><td><code>Plinth_TT_ground</code></td><td>Optional ground disc.</td></tr>
+      <tr><td><code>Plinth_Focus_GRP</code></td><td>The focus plane guide. Display-only, never rendered, hidden during playblasts.</td></tr>
+      <tr><td><code>Plinth_release_cam</code></td><td>A baked camera loaded from the Template tab.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Viewport modes</h3>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Mode</th><th>Looks like</th></tr></thead>
+    <tbody>
+      <tr><td>Wireframe</td><td>Wireframe only</td></tr>
+      <tr><td>Wireframe on Shaded</td><td>Smooth shaded, wireframe overlaid, no textures</td></tr>
+      <tr><td>Smooth Shaded</td><td>Smooth shaded, default lighting, no textures</td></tr>
+      <tr><td>Textured</td><td>Smooth shaded with textures, default lighting. The standard daily look.</td></tr>
+      <tr><td>Lit</td><td>Textured, lit by all scene lights, with shadows</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<footer>
+  Plinth v0.1.0 · ZebuFX Pipeline · Source: <code>PIPELINETOOLS/Maya/Plinth</code>.
+  Screenshots captured from a live Maya 2024 session using the <i>charZebuHuman</i> model release.
+</footer>
+
+</div>
+</main>
+</div>
+
+<script>
+// Place every annotation from its pixel rect in the source screenshot, and
+// link each legend row to its box so hovering either highlights both.
+document.querySelectorAll("[data-annotate]").forEach(function (block) {
+  var shot = block.querySelector(".shot");
+  var w = +shot.dataset.w, h = +shot.dataset.h;
+  var marks = shot.querySelectorAll(".mark");
+  var rows = block.querySelectorAll(".legend li");
+  marks.forEach(function (mark, i) {
+    if (mark.dataset.r) {
+      var r = mark.dataset.r.split(",").map(Number);
+      mark.style.left = (r[0] / w * 100) + "%";
+      mark.style.top = (r[1] / h * 100) + "%";
+      mark.style.width = (r[2] / w * 100) + "%";
+      mark.style.height = (r[3] / h * 100) + "%";
+    } else {
+      var p = mark.dataset.p.split(",").map(Number);
+      mark.style.left = (p[0] / w * 100) + "%";
+      mark.style.top = (p[1] / h * 100) + "%";
+    }
+    var badge = document.createElement("span");
+    badge.className = "badge";
+    badge.textContent = i + 1;
+    mark.appendChild(badge);
+    var row = rows[i];
+    if (!row) return;
+    var on = function () { mark.classList.add("hot"); row.classList.add("hot"); };
+    var off = function () { mark.classList.remove("hot"); row.classList.remove("hot"); };
+    row.addEventListener("mouseenter", on);
+    row.addEventListener("mouseleave", off);
+    badge.addEventListener("mouseenter", on);
+    badge.addEventListener("mouseleave", off);
+  });
+});
+
+// Highlight the section being read in the contents.
+var links = Array.prototype.slice.call(document.querySelectorAll("nav.toc a"));
+var byId = {};
+links.forEach(function (a) { byId[a.getAttribute("href").slice(1)] = a; });
+var observer = new IntersectionObserver(function (entries) {
+  entries.forEach(function (e) {
+    if (!e.isIntersecting) return;
+    links.forEach(function (a) { a.classList.remove("active"); });
+    var a = byId[e.target.id];
+    if (a) a.classList.add("active");
+  });
+}, { rootMargin: "0px 0px -70% 0px" });
+document.querySelectorAll("section[id], h3[id]").forEach(function (el) { observer.observe(el); });
+
+// Light / dark toggle, remembered per browser.
+(function () {
+  var root = document.documentElement;
+  try { var saved = localStorage.getItem("plinthDocTheme"); if (saved) root.dataset.theme = saved; } catch (e) {}
+  document.getElementById("themeToggle").addEventListener("click", function () {
+    var dark = root.dataset.theme ? root.dataset.theme === "dark"
+      : window.matchMedia("(prefers-color-scheme: dark)").matches;
+    root.dataset.theme = dark ? "light" : "dark";
+    try { localStorage.setItem("plinthDocTheme", root.dataset.theme); } catch (e) {}
+  });
+})();
+</script>
+</body>
+</html>

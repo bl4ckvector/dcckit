@@ -1,0 +1,89 @@
+# master usd -m
+/stage/Master_USD_IN.filepath1 # USD master asset path
+/obj/geo1/usdimport1.filepath1 # USD master asset path obj level
+
+# turn camera -trn
+/stage/Zebu_Lookdev_Control.trn_mode # (type: String, value: "0"(Default Rotation) or "1"(Disable rotation and override from explicit camera animation)
+
+# frames per rig -fpr
+/stage/Zebu_Lookdev_Control.frame_per_rig # set how many frames must be rendered (e.g. - 4, 8, 16, 32)
+
+# -hdr = Sunny
+/stage/Zebu_Lookdev_Control.enable_dc # Enable DryCracked hdri
+/stage/Zebu_Lookdev_Control.asset_rot_enable_dc # Enable asset rotation for Sunny Rig
+/stage/Zebu_Lookdev_Control.light_rot_enable_dc # Enable light rotation for Sunny Rig
+
+# -hdr = overcast
+/stage/Zebu_Lookdev_Control.enable_lng # Enable DryCracked hdri
+/stage/Zebu_Lookdev_Control.asset_rot_enable_lng # Enable asset rotation for Sunny Rig
+/stage/Zebu_Lookdev_Control.light_rot_enable_lng # Enable light rotation for Sunny Rig
+
+# -hdr = custom
+/stage/Zebu_Lookdev_Control.enable_cstm1 # Enable custom light rig
+/stage/customHDRI.inputs:texture:file #Add the custom HDRI path
+/stage/Zebu_Lookdev_Control.asset_rot_enable_cstm1 # Enable asset rotation for Sunny Rig
+/stage/Zebu_Lookdev_Control.light_rot_enable_cstm1 # Enable light rotation for Sunny Rig
+
+# resoulution -res
+/stage/prman_rendersettings_beauty.resolutionx #Set Resolution Width
+/stage/prman_rendersettings_beauty.resolutiony #Set Resolution Height
+
+# output path -out
+/stage/prman_rendersettings_beauty.picture #Set output image path
+
+# samples -smin
+/stage/prman_rendersettings_beauty.ri:hider:minsamples
+
+# samples -smax
+/stage/prman_rendersettings_beauty.ri:hider:maxsamples
+
+
+#### set frame range = automatically calculated from -fpr
+/stage/Zebu_Lookdev_Control.set_frame_range # press the button to set the start and end frame range in Houdini (e.g. - 1001-1004)
+
+# passes -pass = beauty
+/out/fetch_rop_beauty.execute # press the button to launch the renders only for beauty/lookdev
+
+# passes -pass = grey
+/out/fetch_rop_default.execute # press the button to launch the renders only for grey/default renders
+
+# passes -pass = ref (Reference balls)
+/out/fetch_rop_ref.execute # press the button to launch the renders only for refSpheres
+
+# Merged passes -pass = "beautyRef"
+/out/merge_beauty_ref.execute # press the button to launch the renders for lookdev and refSphere renders only
+
+# Merged passes -pass = "greyRef"
+/out/merge_default_ref.execute # press the button to launch the renders for default/Grey and refSphere renders only
+
+# Merged passes -pass = "beautyGreyRef"
+/out/merge_beauty_default_ref.execute # press the button to launch the renders for all (beauty/lookdev, grey/default and refSpheres) 
+
+# Automatically runned after gathering the master.usd in both obj and stage
+hou.node("/obj/center_frame_py").cook(force=True) #executes the frame selection script
+
+
+############################
+args = {
+    "-m": "C:/usd/usd_master.usd", # Path to the USD master file
+    "-trn": 1, #(type: String, value: "0"(Default Rotation) or "1"(Disable rotation and override from explicit camera animation)
+    "-fpr": 8, # set how many frames must be rendered per rig (e.g. - 4, 8, 16, 32)
+    "-hdr": "sunny", # set the HDRI to use for lighting (e.g. - sunny, overcast, custom)
+    "-res": "1920x1080", # (type: String, value: "1920x1080" or "1280x720") set the resolution of the render
+    "-smin": 4, # (type: Integer, value: 4-16) set the minimum number of samples per pixel
+    "-smax": 16, # (type: Integer, value: 4-16) set the maximum number of samples per pixel
+    "-pass": "beauty", # (type: String, value can be one of "beauty","grey","ref", "beautyRef", "greyRef", "beautyGreyRef") set the render pass to use
+    "-out": "C:/usd/output", # (type: String, value: path to the output directory)
+    "-template": "Q:/METAL/templates/QC/test/assetChecker_prman.hip", # (type: String, value: path to the houdini QC template file)
+}
+
+Prompts:
+Give me a python script which i will run from command line with the args already mentioned in this file,
+And it should open -template houdini file in deadline and do certain processes as following
+
+plug -m to :
+/stage/Master_USD_IN.filepath1
+/obj/geo1/usdimport1.filepath1
+
+Then cook the node:
+hou.node("/obj/center_frame_py").cook(force=True)

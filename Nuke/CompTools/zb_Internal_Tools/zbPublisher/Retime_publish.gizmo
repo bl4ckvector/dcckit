@@ -1,0 +1,234 @@
+Group {
+ name Retime_Publish
+ disable_group_view true
+ addUserKnob {20 retimepublish l Publish}
+ addUserKnob {26 text l "  " T "<font size = 55><b>Retime Publish"}
+ addUserKnob {22 fetchInfo l "Fetch Information" T "import retime_helper\nimport sys\nif 'retime_helper' in sys.modules:\n    if sys.version_info\[0] >= 3:\n        import importlib\n        importlib.reload(retime_helper)\n    else:\n        reload(retime_helper)\nretime_helper.fetch_info()" +STARTLINE}
+ addUserKnob {22 publishRetime l Publish -STARTLINE +DISABLED T "import retime_helper\nretime_helper.publish_retime()"}
+ addUserKnob {26 ""}
+ addUserKnob {4 displayOutput l Output M {Contactsheet Retimed Difference GeoMetric "Side by side" "" "" ""}}
+ addUserKnob {4 displayWith l "With :" -STARTLINE M {"Retimed Plate" EditRef}}
+ addUserKnob {26 ""}
+ addUserKnob {3 first l "Frame Range" +DISABLED}
+ addUserKnob {3 last l "" -STARTLINE +DISABLED}
+ addUserKnob {3 fps l FPS -STARTLINE +DISABLED}
+ addUserKnob {26 info l Info: T "Fetch to See Info"}
+}
+ Input {
+  inputs 0
+  name TimeWarp_24fps
+  xpos -500
+  ypos -13
+  number 1
+ }
+ Input {
+  inputs 0
+  name TimeWarp
+  xpos -706
+  ypos -13
+ }
+set Naf0cb680 [stack 0]
+ Input {
+  inputs 0
+  name EditRef
+  xpos -880
+  ypos -17
+  number 3
+ }
+set Naf0cad80 [stack 0]
+ Input {
+  inputs 0
+  name Retimed_Plate
+  xpos -1043
+  ypos -16
+  number 2
+ }
+ Switch {
+  inputs 2
+  which {{parent.displayWith}}
+  name withSwitch
+  xpos -932
+  ypos 76
+ }
+set Naf097200 [stack 0]
+ ContactSheet {
+  inputs 2
+  width {{input.width}}
+  height {{input.height}}
+  rows 1
+  columns 2
+  center true
+  roworder TopBottom
+  name sideBySide
+  selected true
+  xpos -1019
+  ypos 172
+ }
+push $Naf097200
+push $Naf0cb680
+ Merge2 {
+  inputs 2
+  operation geometric
+  name Merge2
+  xpos -879
+  ypos 168
+ }
+set N82fe8000 [stack 0]
+push $Naf097200
+push $Naf0cb680
+ Merge2 {
+  inputs 2
+  operation difference
+  name Merge1
+  xpos -749
+  ypos 171
+ }
+set N82fe8500 [stack 0]
+push $Naf0cb680
+push $N82fe8000
+push $N82fe8500
+push $Naf0cad80
+push $Naf0cb680
+ ContactSheet {
+  inputs 4
+  width {{input.width}}
+  height {{input.height}}
+  rows 2
+  columns 2
+  center true
+  roworder TopBottom
+  name ContactSheetAll
+  xpos -559
+  ypos 248
+ }
+ Text2 {
+  font_size_toolbar 100
+  font_width_toolbar 100
+  font_height_toolbar 100
+  cliptype none
+  message "Original: \[?]"
+  old_message {
+   {79 114 105 103 105 110 97 108 58 32 91 63 93}
+  }
+  old_expression_markers {
+   {10 12}
+  }
+  box {30 30 {input.width-30 x1006 3810 x1028 3810} {input.height-30 x1006 2130 x1028 2130}}
+  yjustify bottom
+  transforms {
+   {0 2}
+  }
+  cursor_position 17
+  center {1920 1080}
+  cursor_initialised true
+  autofit_bbox false
+  initial_cursor_position {
+   {0 2160}
+  }
+  group_animations {
+   {0}
+   imported:
+   0
+   selected:
+   items:
+   "root transform/"
+  }
+  animation_layers {
+   {1 11 1920 1080 0 0 1 1 0 0 0 0}
+  }
+  name TextOriginal
+  xpos -559
+  ypos 282
+ }
+ Text2 {
+  font_size_toolbar 100
+  font_width_toolbar 100
+  font_height_toolbar 100
+  cliptype none
+  message "Current: \[frame]"
+  old_message {
+   {67 117 114 114 101 110 116 58 32 49 48 48 49}
+  }
+  old_expression_markers {
+   {9 12}
+  }
+  box {30 30 {input.width-30 x1006 3810 x1028 3810} {input.height-30 x1006 2130 x1028 2130}}
+  xjustify right
+  yjustify bottom
+  transforms {
+   {0 2}
+  }
+  center {1920 1080}
+  cursor_initialised true
+  autofit_bbox false
+  initial_cursor_position {
+   {0 2160}
+  }
+  group_animations {
+   {0}
+   imported:
+   0
+   selected:
+   items:
+   "root transform/"
+  }
+  animation_layers {
+   {1 11 1920 1080 0 0 1 1 0 0 0 0}
+  }
+  name TextCurrent
+  xpos -559
+  ypos 316
+ }
+ Text2 {
+  font_size_toolbar 100
+  font_width_toolbar 100
+  font_height_toolbar 100
+  cliptype none
+  message "\[value root.first_frame]-\[value root.last_frame]"
+  old_message {
+   {49 48 48 49 45 49 48 52 53}
+  }
+  old_expression_markers {
+   {0 3 5 8}
+  }
+  box {30 30 {input.width-30 x1006 3810 x1028 3810} {input.height-30 x1006 2130 x1028 2130}}
+  xjustify center
+  yjustify bottom
+  transforms {
+   {0 2}
+  }
+  cursor_position 48
+  center {1920 1080}
+  cursor_initialised true
+  autofit_bbox false
+  initial_cursor_position {
+   {0 2160}
+  }
+  group_animations {
+   {0}
+   imported:
+   0
+   selected:
+   items:
+   "root transform/"
+  }
+  animation_layers {
+   {1 11 1920 1080 0 0 1 1 0 0 0 0}
+  }
+  name TextFrameRange
+  xpos -559
+  ypos 359
+ }
+ Switch {
+  inputs 5
+  which {{parent.displayOutput}}
+  name displaySwitch
+  xpos -559
+  ypos 435
+ }
+ Output {
+  name Output1
+  xpos -559
+  ypos 504
+ }
+end_group

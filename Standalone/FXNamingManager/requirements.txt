@@ -1,0 +1,22 @@
+# FXNamingManager
+#
+# Core (fx_naming.core, fx_naming.api) is stdlib only — sqlite3 + pathlib.
+# Nothing to install to READ a naming sheet from Houdini/Maya/hython.
+#
+# UI only. The embedded Metal python and METAL both ship PySide6; install this
+# only when running the authoring app under a plain Python.
+PySide6>=6.5
+
+# Optional: metal_api gives the show picker the real METAL project list and
+# resolves ROOT_PATH from env.json. Without it the tool falls back to scanning
+# {ROOT_PATH}/projects and to the canonical Q:/METAL share.
+#   Q:\METAL\tools\python  (deployed)  or  D:\ZBU_DEV\METAL  (dev checkout)
+# It is located automatically — set METAL_API_PATH to override.
+
+# Icon generation only — config/icons/make_icon.py. The generated .ico/.png are
+# committed, so this is not needed to run the tool.
+Pillow>=9.0
+
+# Tests
+pytest>=7.0
+pytest-cov>=4.0

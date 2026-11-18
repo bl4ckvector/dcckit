@@ -1,0 +1,15 @@
+WriteGeo {
+ name Author
+ knobChanged "import Author_helper\nAuthor_helper.on_gizmo_knob_changed(nuke.thisNode())"
+ onCreate "import Author_helper\nAuthor_helper.on_create(nuke.thisNode())"
+ addUserKnob {20 Author l Author t "by PB\n"}
+ addUserKnob {20 Settings n 1}
+ addUserKnob {26 info l Info T ""}
+ addUserKnob {68 category l category M {"                               " WORK/I OUT/E(element) COMP/C}}
+ addUserKnob {22 refresh l R -STARTLINE T "import Author_helper\n\nnode = nuke.thisNode()\nAuthor_helper.refresh_menus(node, force_reload=True, apply_preset=True)"}
+ addUserKnob {1 subCategory l "Sub category"}
+ addUserKnob {4 preset_file_type l "File Type" M {"                               "}}
+ addUserKnob {3 ver l Version}
+ addUserKnob {4 versionSync l "" -STARTLINE M {"Sync to Script" "Next Version" Custom}}
+ addUserKnob {20 endGroup n -1}
+}

@@ -1,0 +1,24 @@
+// Load RigX Shelf
+// Usage: source this file in Maya to create the RigX shelf
+// Note: This file should be in the RigX root directory
+// The shelf file will be loaded from config/shelves/shelf_RigX.mel
+
+if (`shelfLayout -exists "rigX"`) {
+    deleteUI "rigX";
+}
+
+// Try to find shelf file relative to this script's location
+// If this file is in RigX root, shelf should be at config/shelves/shelf_RigX.mel
+string $shelfFile = `internalVar -userScriptDir` + "/rigX/config/shelves/shelf_RigX.mel";
+if (!`filetest -f $shelfFile`) {
+    // Fallback: try Maya prefs location (where install_maya.py installs it)
+    string $mayaVersion = `about -version`;
+    string $mayaYear = `substring $mayaVersion 0 4`;
+    $shelfFile = `internalVar -userPrefDir` + "/shelves/shelf_RigX.mel";
+}
+
+if (`filetest -f $shelfFile`) {
+    source $shelfFile;
+} else {
+    warning("Could not find rigX shelf file. Please run install_maya.py or set RIGX_PATH environment variable.");
+}

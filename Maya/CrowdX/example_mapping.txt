@@ -1,0 +1,33 @@
+# CrowdX Joint Mapping Example
+# Format: SourceJoint=TargetJoint
+# For multiple sources to one target: Source1,Source2,Source3=Target
+# Lines starting with # are comments
+
+# Single source to target
+Root=Hips
+Spine=Chest
+Spine1=UpperChest
+
+# Multiple sources to single target - combine their weights
+Root_M,Spine1_M,Spine2_M=Hips
+Shoulder_L,Shoulder_R=Chest
+
+# Shoulders
+Shoulder_L=Arm_L
+Shoulder_R=Arm_R
+
+# Elbows
+Elbow_L=ForeArm_L
+Elbow_R=ForeArm_R
+
+# Wrists
+Wrist_L=Hand_L
+Wrist_R=Hand_R
+
+# Hips and legs
+Hip_L=Thigh_L
+Hip_R=Thigh_R
+Knee_L=Calf_L
+Knee_R=Calf_R
+Ankle_L=Foot_L
+Ankle_R=Foot_R

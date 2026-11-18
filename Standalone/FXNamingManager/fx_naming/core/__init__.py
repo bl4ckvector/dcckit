@@ -1,0 +1,91 @@
+"""Core (Qt-free) layer of FXNamingManager: schema, paths, validation, storage.
+
+Nothing in this subpackage imports Qt, so it is safe to import inside Houdini,
+Maya, or a headless publish check.
+"""
+from .schema import (
+    CAMEL_FIELDS,
+    DEFAULT_VOCABULARY,
+    FIELD_LABELS,
+    FIELDS,
+    NAME_TEMPLATE,
+    SEPARATOR,
+    TAIL_FIELD,
+    NamingConvention,
+    TokenEntry,
+    compose_name,
+    default_vocabulary,
+    duplicates,
+    parse_name,
+    sort_key,
+)
+from .paths import (
+    DB_FILENAME,
+    DEFAULTS_FILENAME,
+    LEGACY_JSON_NAME,
+    database_path,
+    current_show,
+    defaults_database_path,
+    legacy_json_path,
+    list_shows,
+    production_root,
+    show_data_dir,
+    studio_data_dir,
+)
+from .validator import (
+    ERROR,
+    WARNING,
+    Issue,
+    has_errors,
+    unusable_tokens,
+    validate_convention,
+    validate_name,
+    validate_sheet,
+    validate_token_value,
+)
+from .database import (
+    KIND_DEFAULTS,
+    KIND_SHOW,
+    SCHEMA_VERSION,
+    NamingDatabase,
+    NamingDBSchemaError,
+    current_user,
+    export_csv,
+    utc_now,
+)
+from .defaults import (
+    MODE_MERGE,
+    MODE_REPLACE,
+    SOURCE_BUILTIN,
+    SOURCE_DEFAULTS,
+    SOURCE_SHOW,
+    create_show_database,
+    defaults_vocabulary,
+    ensure_defaults,
+    migrate_legacy_json,
+    open_defaults,
+    read_legacy_json,
+    resolve_vocabulary,
+    resync_show_vocabulary,
+    vocabulary_for_show,
+)
+
+__all__ = [
+    "CAMEL_FIELDS", "DEFAULT_VOCABULARY", "FIELD_LABELS", "FIELDS",
+    "NAME_TEMPLATE", "SEPARATOR", "TAIL_FIELD",
+    "NamingConvention", "TokenEntry", "compose_name", "default_vocabulary",
+    "duplicates", "parse_name", "sort_key",
+    "DB_FILENAME", "DEFAULTS_FILENAME", "LEGACY_JSON_NAME", "database_path",
+    "current_show", "defaults_database_path", "legacy_json_path", "list_shows",
+    "production_root", "show_data_dir", "studio_data_dir",
+    "ERROR", "WARNING", "Issue", "has_errors", "unusable_tokens",
+    "validate_convention",
+    "validate_name", "validate_sheet", "validate_token_value",
+    "KIND_DEFAULTS", "KIND_SHOW", "SCHEMA_VERSION", "NamingDatabase",
+    "NamingDBSchemaError", "current_user", "export_csv", "utc_now",
+    "MODE_MERGE", "MODE_REPLACE",
+    "SOURCE_BUILTIN", "SOURCE_DEFAULTS", "SOURCE_SHOW", "create_show_database",
+    "defaults_vocabulary", "ensure_defaults", "migrate_legacy_json",
+    "open_defaults", "read_legacy_json", "resolve_vocabulary",
+    "resync_show_vocabulary", "vocabulary_for_show",
+]

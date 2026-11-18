@@ -1,0 +1,72 @@
+// LayX Maya Shelf - Layout pipeline tools
+// Deferred creation to avoid "$gShelfTopLevel is undeclared" errors.
+// Source this file from Maya.env userSetup.mel or the shelf editor.
+
+global string $gShelfTopLevel;
+
+global proc shelf_layX ()
+{
+    global string $gShelfTopLevel;
+
+    if (`shelfLayout -exists "layX"`) {
+        catch(`deleteUI "layX"`);
+    }
+
+    shelfLayout -p $gShelfTopLevel "layX";
+
+    // 1. Layout QC
+    shelfButton
+        -parent "layX"
+        -label "LayoutQC"
+        -annotation "Launch LayoutQC — Layout Quality Checker"
+        -image "layX_validator.png"
+        -image1 "layX_validator.png"
+        -command "from lay_pipeline.main import layout_qc_tool; layout_qc_tool()"
+        -sourceType "python";
+
+    // 2. AnimX Library
+    shelfButton
+        -parent "layX"
+        -label "AnimX Library"
+        -annotation "Browse and load published animation curves (AnimX Library)"
+        -image "layX_library.png"
+        -image1 "layX_library.png"
+        -command "from lay_pipeline.main import anim_library_tool; anim_library_tool()"
+        -sourceType "python";
+
+    // 3. Rig Model Validator
+    shelfButton
+        -parent "layX"
+        -label "Rig Model Validator"
+        -annotation "Compare rig geometry against the latest published model"
+        -image "layX_rigModelValidator.png"
+        -image1 "layX_rigModelValidator.png"
+        -command "from lay_pipeline.main import rig_model_validator_tool; rig_model_validator_tool()"
+        -sourceType "python";
+
+    // 4. Transfer Anim to Rig
+    shelfButton
+        -parent "layX"
+        -label "Transfer Anim"
+        -annotation "Transfer animation from a source transform to a rig control"
+        -image "layX_animTransfer.png"
+        -image1 "layX_animTransfer.png"
+        -command "from lay_pipeline.main import transfer_anim_to_rig_tool; transfer_anim_to_rig_tool()"
+        -sourceType "python";
+
+    // 5. Create USD Camera
+    shelfButton
+        -parent "layX"
+        -label "Create USD Camera"
+        -annotation "Create shot camera"
+        -image "layX_usdCamera.png"
+        -image1 "layX_usdCamera.png"
+        -command "from lay_pipeline.main import create_usd_camera_tool; create_usd_camera_tool()"
+        -sourceType "python";
+
+    catch(`shelfLayout -e -selectTab "layX" $gShelfTopLevel`);
+
+    print("LayX shelf created successfully!\n");
+}
+
+evalDeferred("shelf_layX()");

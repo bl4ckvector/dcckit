@@ -8,3 +8,14 @@ __pycache__/
 build/
 dist/
 *.zip
+
+# Heavy binaries deploy separately (not in git history) — see the DCCKIT deploy
+# strategy: binary asset libraries / compiled plugins / bundled runtimes land on
+# the workstation via the deploy payload, not source control.
+*.dll
+*.pyd
+*.so
+*.mp4
+*.mov
+Compiled_Plugins/
+ThirdParty_Gizmos/

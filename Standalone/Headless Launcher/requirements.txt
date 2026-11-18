@@ -1,0 +1,10 @@
+# Headless Launcher runtime + build dependencies.
+# Runtime:
+PySide6>=6.6.0
+psutil>=5.9.0
+
+# Build-only (not needed to run the exe; used by build.bat / Nuitka):
+Nuitka>=2.3
+ordered-set
+zstandard
+Pillow>=10.0

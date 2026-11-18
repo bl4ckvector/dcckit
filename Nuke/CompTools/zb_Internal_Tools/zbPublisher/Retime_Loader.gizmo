@@ -1,0 +1,33 @@
+Gizmo {
+ inputs 0
+ name Retime_Loader1
+ autolabel "'\\n'.join(\[nuke.thisNode().name(), nuke.thisNode()\['file'].value().split('/')\[-1].replace('.usda', '') if nuke.thisNode()\['file'].value() else 'No File'])"
+ lock_connections true
+ addUserKnob {20 retimeLoader l Loader}
+ addUserKnob {26 text l "  " T "<font size = 55><b>Retime Loader"}
+ addUserKnob {2 file}
+ addUserKnob {22 AutoLoadRetime l Autoload T "import retime_helper\nretime_helper.autoload_retime()" +STARTLINE}
+ addUserKnob {22 LoadRetime l Load -STARTLINE T "import retime_helper\nimport sys\nif 'retime_helper' in sys.modules:\n    if sys.version_info\[0] >= 3:\n        import importlib\n        importlib.reload(retime_helper)\n    else:\n        reload(retime_helper)\nretime_helper.load_retime()"}
+ addUserKnob {26 ""}
+ addUserKnob {22 exportKronos l Kronos T "import retime_helper\nretime_helper.export_node('Kronos')" +STARTLINE}
+ addUserKnob {22 exportOFlow l "O Flow" -STARTLINE T "import retime_helper\nretime_helper.export_node('OFlow')"}
+ addUserKnob {22 exportRIFE l RIFE -STARTLINE T "import retime_helper\nretime_helper.export_node('RIFE')"}
+ addUserKnob {22 exportTimewarp l "Time Warp" -STARTLINE T "import retime_helper\nretime_helper.export_node('TimeWarp')"}
+ addUserKnob {6 link -STARTLINE}
+ link true
+ addUserKnob {6 reverse -STARTLINE}
+ addUserKnob {26 ""}
+ addUserKnob {7 LookUp l Frame: R 1001 9999}
+ LookUp 1001
+ addUserKnob {7 reverseLookup l "Reverse Frame:" R 1001 9999}
+ reverseLookup 1001
+ addUserKnob {26 ""}
+ addUserKnob {26 info T "Load to See" +STARTLINE}
+}
+ Output {
+  inputs 0
+  name Output1
+  xpos 282
+  ypos 3
+ }
+end_group

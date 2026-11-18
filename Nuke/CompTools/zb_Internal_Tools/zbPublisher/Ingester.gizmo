@@ -1,0 +1,29 @@
+Gizmo {
+ name Ingester
+ onCreate "import Ingest_Helper\nIngest_Helper.load_presets()"
+ knobChanged "import Ingest_Helper\nIngest_Helper.knob_changed()"
+ addUserKnob {20 User}
+ addUserKnob {2 sourceFile l SourceFile +DISABLED}
+ addUserKnob {2 file l Output +DISABLED}
+ addUserKnob {2 fileScript l ScriptFile}
+ addUserKnob {4 To l TO: M {""}}
+ addUserKnob {6 folder l "Folder Mode" -STARTLINE}
+ addUserKnob {26 rename l Rename: T ""}
+ addUserKnob {4 subType l "" t subType -STARTLINE +DISABLED M {""}}
+ addUserKnob {1 subName l "" t subName -STARTLINE +DISABLED}
+ addUserKnob {1 subLayer l "" t subLayer -STARTLINE +DISABLED}
+ addUserKnob {26 info l Info T "fetch to see\n"}
+ addUserKnob {22 ingest l Ingest T "import Ingest_Helper\nIngest_Helper.ingest_files()" +STARTLINE}
+}
+ Input {
+  inputs 0
+  name InputSeq
+  xpos -332
+  ypos -118
+ }
+ Output {
+  name Output1
+  xpos -332
+  ypos 28
+ }
+end_group

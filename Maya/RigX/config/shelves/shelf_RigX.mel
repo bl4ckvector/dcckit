@@ -1,0 +1,110 @@
+// rigX Maya Shelf - deferred creation to avoid "$gShelfTopLevel is undeclared" errors
+// Place this in your shelf file and source it. It will run after Maya's UI is ready.
+
+global string $gShelfTopLevel;
+
+// Get icon path for rigX icons with fallback to the standard branch location
+global proc string getRigXIconPath(string $iconName)
+{
+    string $dir = `getenv "RIGX_ICONS_PATH"`;
+    if ($dir == "")
+        $dir = "Q:/METAL/tools/PIPELINETOOLS/MAYA/RigX/config/icons";
+    return ($dir + "/" + $iconName);
+}
+
+global proc shelf_rigX ()
+{
+    global string $gShelfTopLevel;
+
+    // Delete existing shelf if it exists
+    if (`shelfLayout -exists "rigX"`) {
+        catch(`deleteUI "rigX"`);
+    }
+
+    // Ensure icon dir is in XBMLANGPATH
+    string $iconDir = `getenv "RIGX_ICONS_PATH"`;
+    if ($iconDir == "")
+        $iconDir = "Q:/METAL/tools/PIPELINETOOLS/MAYA/RigX/config/icons";
+    string $xbm = `getenv "XBMLANGPATH"`;
+    if (!`gmatch $xbm ("*" + $iconDir + "*")`)
+        putenv "XBMLANGPATH" ($xbm + ";" + $iconDir);
+
+    // Create the shelf parented to the global shelf top-level
+    shelfLayout -p $gShelfTopLevel "rigX";
+
+    // 1. Validator
+    shelfButton
+        -parent "rigX"
+        -label "Validator"
+        -annotation "Launch Rigging Validator"
+        -image (getRigXIconPath("rigX_icon_validator.png"))
+        -image1 (getRigXIconPath("rigX_icon_validator.png"))
+        -command "from rigging_pipeline.bootstrap import launch_riggingValidator; launch_riggingValidator()"
+        -sourceType "python";
+
+    // 2. Utility Tools
+    shelfButton
+        -parent "rigX"
+        -label "Utility"
+        -annotation "Launch RigX Utility Tools"
+        -image (getRigXIconPath("rigX_icon_utils.png"))
+        -image1 (getRigXIconPath("rigX_icon_utils.png"))
+        -command "from rigging_pipeline.bootstrap import launch_utilityTools; launch_utilityTools()"
+        -sourceType "python";
+
+    // 3. Skin Tools
+    shelfButton
+        -parent "rigX"
+        -label "Skin"
+        -annotation "Launch Skin Tools"
+        -image (getRigXIconPath("rigX_icon_skinTools.png"))
+        -image1 (getRigXIconPath("rigX_icon_skinTools.png"))
+        -command "from rigging_pipeline.bootstrap import launch_skinTools; launch_skinTools()"
+        -sourceType "python";
+
+    // 4. Module Tools
+    shelfButton
+        -parent "rigX"
+        -label "Modules"
+        -annotation "Launch RigX Modules"
+        -image (getRigXIconPath("rigX_icon_modules.png"))
+        -image1 (getRigXIconPath("rigX_icon_modules.png"))
+        -command "from rigging_pipeline.bootstrap import launch_modules; launch_modules()"
+        -sourceType "python";
+
+    // 5. Anim Rig
+    shelfButton
+        -parent "rigX"
+        -label "animRig"
+        -annotation "Launch Animation Rigging Tools"
+        -image (getRigXIconPath("rigX_icon_animRig.png"))
+        -image1 (getRigXIconPath("rigX_icon_animRig.png"))
+        -command "from rigging_pipeline.bootstrap import launch_animRig; launch_animRig()"
+        -sourceType "python";
+
+    // 6. Finalize
+    shelfButton
+        -parent "rigX"
+        -label "Finalize"
+        -annotation "Launch Finalize Tool"
+        -image (getRigXIconPath("rigX_icon_finalize.png"))
+        -image1 (getRigXIconPath("rigX_icon_finalize.png"))
+        -command "from rigging_pipeline.bootstrap import launch_finalize; launch_finalize()"
+        -sourceType "python";
+
+    // 7. CrowdX
+    shelfButton
+        -parent "rigX"
+        -label "CrowdX"
+        -annotation "Launch CrowdX Joint Tools"
+        -image (getRigXIconPath("rigX_icon_crowdx.png"))
+        -image1 (getRigXIconPath("rigX_icon_crowdx.png"))
+        -command "from rigging_pipeline.bootstrap import launch_crowdx; launch_crowdx()"
+        -sourceType "python";
+
+    print("rigX shelf created successfully with all tools!\n");
+}
+
+// Defer the creation until after Maya's UI (and $gShelfTopLevel) are ready.
+evalDeferred("shelf_rigX()");
+

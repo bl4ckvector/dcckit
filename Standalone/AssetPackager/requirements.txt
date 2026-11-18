@@ -1,0 +1,11 @@
+# Asset Delivery Packager
+# Core dependency is USD (pxr), provided by the host Python:
+#   - Embedded Metal python: Q:\METAL\softwares\ProgramFiles\python\python.exe
+#   - or Houdini hython
+# If running under a plain Python instead, install usd-core:
+usd-core>=23.11
+
+# UI only (the CLI has no Qt dependency). The embedded Metal python and METAL
+# both ship PySide6; install this only when running the UI under a plain Python.
+# Inside a DCC (Houdini/hython) the bundled PySide2 is used automatically.
+PySide6>=6.5

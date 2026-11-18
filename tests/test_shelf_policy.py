@@ -8,19 +8,21 @@ def test_department_to_shelf_mapping(monkeypatch):
     assert sp.shelf_tools_for("rig") == ("RigX",)
     assert sp.shelf_tools_for("model") == ("QubeX",)
     assert sp.shelf_tools_for("matchMove") == ("LayX", "AnimX")  # case-insensitive
+    assert sp.shelf_tools_for("crowd") == ("CrowdX",)
     assert sp.shelf_tools_for("comp") == ()  # a department with no pipeline shelf
 
 
 def test_no_department_shows_every_shelf(monkeypatch):
     monkeypatch.delenv("DCCKIT_SHELF_POLICY", raising=False)
-    assert set(sp.shelf_tools_for(None)) == {"RigX", "QubeX", "LayX", "AnimX"}
-    assert set(sp.shelf_tools_for("")) == {"RigX", "QubeX", "LayX", "AnimX"}
+    everything = {"RigX", "QubeX", "LayX", "AnimX", "CrowdX"}
+    assert set(sp.shelf_tools_for(None)) == everything
+    assert set(sp.shelf_tools_for("")) == everything
 
 
 def test_shelves_to_remove_is_the_complement(monkeypatch):
     monkeypatch.delenv("DCCKIT_SHELF_POLICY", raising=False)
-    # a rig session should not carry the modelling/layout/anim shelves
-    assert set(sp.shelves_to_remove("rig")) == {"qubeX", "layX", "animX"}
+    # a rig session should not carry the modelling/layout/anim/crowd shelves
+    assert set(sp.shelves_to_remove("rig")) == {"qubeX", "layX", "animX", "crowdX"}
 
 
 def test_config_file_overrides_defaults(monkeypatch, tmp_path):

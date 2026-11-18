@@ -1,0 +1,40 @@
+Write {
+create_directories true
+name Author1
+onCreate "if nuke.GUI:\n    try:\n        import Author_helper\n        Author_helper.on_create(nuke.thisNode())\n    except ImportError:\n        n=nuke.thisNode()\n        for k in \['category', 'refresh', 'subCategory', 'preset_file_type', 'ver', 'versionSync', 'renderFrame', 'renderLocal', 'renderJuicer', 'renderDeadline']:\n            if n.knob(k): n.knob(k).setEnabled(False)\n        if n.knob('info'): n.knob('info').setValue('<font color=red>Error: Author_helper missing!</font>')"
+knobChanged "if nuke.GUI:\n    try:\n        import Author_helper\n        Author_helper.on_gizmo_knob_changed(nuke.thisNode())\n    except ImportError:\n        n=nuke.thisNode()\n        for k in \['category', 'refresh', 'subCategory', 'preset_file_type', 'ver', 'versionSync', 'renderFrame', 'renderLocal', 'renderJuicer', 'renderDeadline']:\n            if n.knob(k): n.knob(k).setEnabled(False)\n        if n.knob('info'): n.knob('info').setValue('<font color=red>Error: Author_helper missing!</font>')"
+label "\[value category] - \[value preset_file_type] - \[value versionSync]"
+addUserKnob {20 Author t "by PB\n"}
+addUserKnob {26 text l "                         " T "<center><font size=22><b>          Author</b></font>"}
+addUserKnob {26 ""}
+addUserKnob {20 Settings l "Author Settings:" n 1}
+addUserKnob {68 category M {"                               " "WORK/I (Input Plate)" PUBLISH/MatchMove CONTACTSHEET/Retime "PRECOMP/E (Element)" "PRECOMP/E (SmartVector)" "Roto/E (Matte)" Output/Final Output/v000 "Output/v000 PlateName" "ClientSends/EXR 4k" "ClientSends/EXR 4k (DI)" "ClientSends/MOV FullHD"}}
+addUserKnob {22 refresh l R -STARTLINE T "import Author_helper\n\nnode = nuke.thisNode()\nAuthor_helper.refresh_menus(node, force_reload=True, apply_preset=True)"}
+addUserKnob {1 subCategory l "Sub category" +HIDDEN}
+addUserKnob {4 preset_file_type l "File Type" M {"                               "}}
+addUserKnob {3 ver l Version -STARTLINE +DISABLED}
+addUserKnob {4 versionSync l "" -STARTLINE M {"Sync to Script" "Next Version" Custom}}
+addUserKnob {20 endGroup n -1}
+addUserKnob {26 ""}
+addUserKnob {20 WriteSettings l "Write Settings:" n 1}
+addUserKnob {41 channels_1 l "" -STARTLINE T channels}
+addUserKnob {1 filePath l "" t ? +STARTLINE}
+addUserKnob {41 first_1 l "" +STARTLINE T first}
+addUserKnob {41 last_1 l "" -STARTLINE T last}
+addUserKnob {41 use_limit_1 l "limit to range" -STARTLINE T use_limit}
+addUserKnob {20 endGroup_1 l endGroup n -1}
+addUserKnob {26 ""}
+addUserKnob {20 renderGroup l "Submit Render:" n 1}
+addUserKnob {22 renderFrame l Frame T "curFrame = int(nuke.frame())\nnuke.execute(nuke.thisNode(), curFrame, curFrame)" +STARTLINE}
+addUserKnob {22 renderLocal l Render -STARTLINE T "nukescripts.render_panel((nuke.thisNode(),), False)"}
+addUserKnob {22 renderJuicer l Juicer -STARTLINE T "for n in nuke.selectedNodes(): n.setSelected(False)\nnuke.thisNode().setSelected(True)\nimport juicerSubmit\njuicerSubmit.submit_selected_to_render()"}
+addUserKnob {22 renderDeadline l Deadline -STARTLINE T "for n in nuke.selectedNodes(): n.setSelected(False)\nnuke.thisNode().setSelected(True)\nimport SubmitNukeToDeadlineMinimal\nSubmitNukeToDeadlineMinimal.SubmitToDeadlineMinimal()"}
+addUserKnob {20 endGroup_2 l endGroup n -1}
+addUserKnob {26 ""}
+addUserKnob {26 info l "INFO:" T ""}
+addUserKnob {26 ""}
+addUserKnob {20 export_grp l "" -STARTLINE n 1}
+export_grp 0
+addUserKnob {22 exportWrite l "Export Normal Write" T "import Author_helper\nAuthor_helper.export_normal_write(nuke.thisNode())" +STARTLINE}
+addUserKnob {20 endGroup_3 l endGroup n -1}
+}

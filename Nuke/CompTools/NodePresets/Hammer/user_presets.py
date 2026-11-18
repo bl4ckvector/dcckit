@@ -1,0 +1,8 @@
+import nuke
+def nodePresetsStartup():
+  nuke.setUserPreset("Group12960076315351553944", "Publish/testpath", {'Child-1 tile_color': '0xff0000ff', 'Child-1 selected': 'true', 'Child-1 icon': 'hammer.png', 'Child-1 regX': 'D:/zb_compNuke_Pipeline/zb_Internal_Tools/Hammer/test_dir/.*v\\\\d+', 'Child-1 ignoreCase': 'false'})
+  nuke.setPreset("Group12960076315351553944", "Latest/comp", {'Child-1 tile_color': '0x139fffff', 'Child-1 label': 'latest comp', 'Child-1 regX': '{shotPath}/comp/release/output/.*_comp_'})
+  nuke.setUserPreset("Group12960076315351553944", "Plates/Original", {'Child-1 tile_color': '0xff', 'Child-1 selected': 'true', 'Child-1 icon': 'hammer.png', 'Child-1 regX': '{shotPath}/publish/plates/original/', 'Child-1 loadAll': 'true', 'Child-1 latestOnly': 'true'})
+  nuke.setUserPreset("Group12960076315351553944", "Examples/ThiShot+type", {'Child-1 tile_color': '0xff0000ff', 'Child-1 selected': 'true', 'Child-1 icon': 'hammer.png', 'Child-1 regX': '{shotPath}/.*fullRes.*v\\\\d+', 'Child-1 ignoreCase': 'false'})
+  nuke.setPreset("Group12960076315351553944", "Examples/ThisShot+Everything", {'Child-1 tile_color': '0xff0000ff', 'Child-1 selected': 'true', 'Child-1 icon': 'hammer.png', 'Child-1 regX': '{shotPath}/.*v\\\\d+', 'Child-1 ignoreCase': 'false'})
+  nuke.setPreset("Group12960076315351553944", "Latest/comp", {'Child-1 tile_color': '0x139fffff', 'Child-1 label': 'latest comp', 'Child-1 regX': '{shotPath}/comp/release/output/.*_comp_'})
