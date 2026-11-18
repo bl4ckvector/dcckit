@@ -1,0 +1,34 @@
+name: release-packages
+
+# Release the per-tool DCCKIT rez packages to the share's rez release repo (the same
+# packages/ that tars-ops profiles pin). Packages are GENERATED from version_manifest.json
+# (bin/gen_rez_packages.py) into rez/, then rez-released. `rez release` is immutable -- a
+# version builds once -- so bumping a tool means bumping its version in the manifest.
+on:
+  push:
+    paths: ["version_manifest.json", "rez/**", "Maya/**", "Houdini/**", "Nuke/**", "Standalone/**"]
+
+jobs:
+  release:
+    runs-on: [self-hosted, windows, tars-share]   # OPERATOR INPUT: RUNNER_LABEL (same share runner as tars-ops)
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: regenerate rez/ from the manifest (fail if stale)
+        shell: cmd
+        run: |
+          python bin/gen_rez_packages.py || exit /b 1
+          git diff --exit-code rez/ || (echo rez/ is stale -- run bin/gen_rez_packages.py and commit & exit /b 1)
+
+      - name: rez-release each package
+        env:
+          REZ_CONFIG_FILE: ${{ vars.TARS_OPS_ROOT }}\config\rezconfig.py   # OPERATOR INPUT: tars-ops checkout on the runner
+        shell: cmd
+        # Each rez/<pkg> holds a package.py + _payload.txt; the shared _rezbuild.py stages
+        # the payload at build time. In production, scope to the packages changed in this push.
+        run: |
+          for /d %%P in (rez\dcckit_*) do (
+            echo Releasing %%P
+            pushd %%P && rez release --skip-repo-errors || exit /b 1
+            popd
+          )
