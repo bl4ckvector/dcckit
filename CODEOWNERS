@@ -1,0 +1,18 @@
+# DCCKIT ownership. Each DCC tree is owned by that discipline's lead TD; the shared
+# loader backbone and deploy tooling are owned by pipeline.
+#
+# Fill in the real GitHub teams/handles before pushing.
+
+/Maya/common_utils/   @pipeline
+/Maya/PipelineTools.py @pipeline
+/Nuke/_dispatch.py     @pipeline
+/Nuke/init.py          @pipeline
+/Nuke/menu.py          @pipeline
+/bin/                  @pipeline
+/version_manifest.json @pipeline
+
+# /Maya/RigX/        @rigging-lead
+# /Maya/QubeX/       @modeling-lead
+# /Maya/AnimX/       @anim-lead
+# /Houdini/          @fx-lead
+# /Nuke/CompTools/   @comp-lead
