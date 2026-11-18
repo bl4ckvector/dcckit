@@ -7,6 +7,8 @@ __pycache__/
 *.egg-info/
 build/
 dist/
+_out/
+_reztest/
 *.zip
 
 # Heavy binaries deploy separately (not in git history) — see the DCCKIT deploy

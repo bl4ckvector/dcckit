@@ -55,6 +55,37 @@ python bin/deploy.py --dry-run        # preview
 Phase C swaps this interim copy/zip for rez packages generated per tool from
 `version_manifest.json`, frozen per show (see the TARS deployment plan).
 
+## Rez packaging (Phase C)
+
+Each tool is an independently-versioned rez package (`dcckit_<tool>`), so a show's
+frozen context pins exactly the tools it uses. Generate the package graph from the
+manifest:
+
+```
+python bin/gen_rez_packages.py --list   # preview the 26 packages
+python bin/gen_rez_packages.py          # write the rez/ tree
+```
+
+This emits `rez/<pkg>/{package.py,_payload.txt}` plus the shared `rez/_rezbuild.py`
+staging helper. Each package's `commands()` wires the tool into its DCC:
+
+| Package | `requires` | `commands()` |
+|---------|-----------|--------------|
+| Maya tool | `dcckit_common_utils`, `maya` | `{TOOL}_PATH = {root}/<tool>` + `{root}/<tool>/src` on PYTHONPATH |
+| `dcckit_common_utils` (core) | — | `{root}` on PYTHONPATH (stages `PipelineTools.py` + `common_utils/` + manifest) |
+| Houdini tool | `houdini` | `{root}/<tool>` on `HOUDINI_PATH` |
+| Nuke tool | `nuke` | `{root}/<tool>` on `NUKE_PATH` |
+| Standalone | `python` | `{root}/<tool>` on PYTHONPATH |
+
+**One loader, both models.** rez sets each tool's `{TOOL}_PATH`, which `path_resolver`
+already honors, so the same manifest-driven `PipelineTools.Initialize(dept)` loads
+whatever the context resolved — department-gated, skipping tools the show didn't pin.
+No `DCCKIT_ROOT` is needed under rez.
+
+`rez build` / `rez env` run against a live rez in **tars-ops** (the freeze CI bakes a
+per-show `.rxt`); this repo produces the package graph that feeds it. The `rez/` tree
+is generated and excluded from the Phase-A C:\ payload.
+
 ## Dev
 
 Tools resolve DCCKIT-root-first: set `DCCKIT_ROOT`, or run straight from a checkout

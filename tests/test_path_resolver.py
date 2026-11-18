@@ -34,3 +34,20 @@ def test_tool_path_env_override_wins(monkeypatch, tmp_path):
     monkeypatch.setenv("DCCKIT_ROOT", "C:/tars/dcckit")  # would not exist on disk
     monkeypatch.setenv("RIGX_PATH", str(dev))
     assert pr.tool_path("RigX", "maya") == dev.as_posix()
+
+
+def test_tool_path_override_accepts_a_rez_root_with_src(monkeypatch, tmp_path):
+    # rez sets {TOOL}_PATH to the package {root}, a dir named for the package (not the
+    # tool) that directly contains src/. The resolver must use it as-is.
+    root = tmp_path / "dcckit_rigx" / "RigX"
+    (root / "src").mkdir(parents=True)
+    monkeypatch.setenv("DCCKIT_ROOT", "C:/tars/dcckit")
+    monkeypatch.setenv("RIGX_PATH", str(root))
+    assert pr.tool_path("RigX", "maya") == root.as_posix()
+
+
+def test_tool_path_override_parent_holding_dcc_tool(monkeypatch, tmp_path):
+    # An override pointing at a parent that holds Maya/<tool> still resolves nested.
+    (tmp_path / "Maya" / "RigX").mkdir(parents=True)
+    monkeypatch.setenv("RIGX_PATH", str(tmp_path))
+    assert pr.tool_path("RigX", "maya") == (tmp_path / "Maya" / "RigX").as_posix()

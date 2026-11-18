@@ -27,9 +27,9 @@ DEFAULT_TARGET = r"C:\tars\dcckit"
 
 #: Dirs never shipped to a workstation -- source control, test/dev scaffolding,
 #: caches, and build output (so a zip written in-tree never sweeps itself in).
-_EXCLUDE_DIRS = {".git", "__pycache__", "tests", "bin",
+_EXCLUDE_DIRS = {".git", "__pycache__", "tests", "bin", "rez",
                  ".pytest_cache", ".ruff_cache", ".mypy_cache", ".github",
-                 "_out", "build", "dist"}
+                 "_out", "_reztest", "build", "dist"}
 _EXCLUDE_SUFFIXES = (".pyc", ".pyo", ".zip")
 
 

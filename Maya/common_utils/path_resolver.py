@@ -54,11 +54,16 @@ def tool_path(tool_name: str, dcc: str = "maya") -> Optional[str]:
     override = os.environ.get("%s_PATH" % tool_name.upper(), "").strip()
     if override:
         base = _norm(override)
-        # The override may point at the tool root or a parent holding {Dcc}/{tool}.
-        if not base.lower().endswith(tool_name.lower()):
-            base = "%s/%s/%s" % (base, _SUBDIR[dcc], tool_name)
-        if os.path.isdir(base):
-            return base
+        # A dev working copy or a rez package root points straight AT the tool (it has
+        # a src/, or is named for the tool) -- use it as-is. rez sets {TOOL}_PATH to the
+        # package {root}, which is exactly this case, so one env hook serves both models.
+        if os.path.isdir(os.path.join(base, "src")) or base.lower().endswith(tool_name.lower()):
+            if os.path.isdir(base):
+                return base
+        # Otherwise the override is a parent holding {Dcc}/{tool}.
+        nested = "%s/%s/%s" % (base, _SUBDIR[dcc], tool_name)
+        if os.path.isdir(nested):
+            return nested
 
     candidate = "%s/%s" % (dcc_root(dcc), tool_name)
     return candidate if os.path.isdir(candidate) else None
