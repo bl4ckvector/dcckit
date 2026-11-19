@@ -8,7 +8,9 @@ version = "1.1.0"
 requires = ["python"]
 
 # Payload (listed in _payload.txt) is staged by the shared build helper.
-build_command = "python {root}/../_rezbuild.py"
+# List form (argv, not a shell string) so an install path with spaces -- e.g.
+# a workstation checkout under "C:/Users/<name>/..." -- is never word-split.
+build_command = ["python", "{root}/../_rezbuild.py"]
 
 def commands():
     env.PYTHONPATH.append("{root}/TextureConverter")

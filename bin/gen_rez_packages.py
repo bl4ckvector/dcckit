@@ -84,7 +84,9 @@ def render_package(name: str, version: str, requires: List[str],
         'version = "%s"\n\n'
         "requires = [%s]\n\n"
         '# Payload (listed in _payload.txt) is staged by the shared build helper.\n'
-        'build_command = "python {root}/../_rezbuild.py"\n\n'
+        '# List form (argv, not a shell string) so an install path with spaces -- e.g.\n'
+        '# a workstation checkout under "C:/Users/<name>/..." -- is never word-split.\n'
+        'build_command = ["python", "{root}/../_rezbuild.py"]\n\n'
         "def commands():\n%s\n"
     ) % (name, version, req, body)
 
@@ -128,7 +130,7 @@ def generate(manifest: Dict, out: Path) -> List[str]:
 #: build_command runs. Kept as a string so the generator owns the whole rez/ tree.
 _REZBUILD_PY = '''"""Shared rez build helper: stage a DCCKIT package's payload into its install.
 
-Each package.py has ``build_command = "python {root}/../_rezbuild.py"``; rez runs it
+Each package.py has ``build_command = ["python", "{root}/../_rezbuild.py"]``; rez runs it
 with REZ_BUILD_SOURCE_PATH (the package dir) and REZ_BUILD_INSTALL_PATH set. The
 package's _payload.txt lists source subpaths (relative to the DCCKIT repo root, two
 levels up from the package dir); each is copied into the install under its basename.

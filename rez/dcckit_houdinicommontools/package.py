@@ -8,7 +8,9 @@ version = "1.6.0"
 requires = ["houdini"]
 
 # Payload (listed in _payload.txt) is staged by the shared build helper.
-build_command = "python {root}/../_rezbuild.py"
+# List form (argv, not a shell string) so an install path with spaces -- e.g.
+# a workstation checkout under "C:/Users/<name>/..." -- is never word-split.
+build_command = ["python", "{root}/../_rezbuild.py"]
 
 def commands():
     env.HOUDINI_PATH.append("{root}/CommonTools")
