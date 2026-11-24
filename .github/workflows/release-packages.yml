@@ -1,34 +1,40 @@
 name: release-packages
 
-# Release the per-tool DCCKIT rez packages to the share's rez release repo (the same
-# packages/ that tars-ops profiles pin). Packages are GENERATED from version_manifest.json
-# (bin/gen_rez_packages.py) into rez/, then rez-released. `rez release` is immutable -- a
-# version builds once -- so bumping a tool means bumping its version in the manifest.
+# Release the dcckit_* tool packages to the share's packages/ repo: tools/release.ps1
+# (rez/ must match version_manifest.json; new versions added, unchanged skipped,
+# changed-without-a-version-bump refused). Shows adopt them via tars-ops
+# `tools/release.ps1 -Adopt <SHOW>`.
+#
+# Runs on the self-hosted runner ON the file server (a cloud runner cannot reach the
+# SMB share). Repository variable TARS_SHARE_LOCAL = the share root on that machine
+# (e.g. C:\pipeline).
 on:
   push:
-    paths: ["version_manifest.json", "rez/**", "Maya/**", "Houdini/**", "Nuke/**", "Standalone/**"]
+    branches: [main]
+    paths: ["version_manifest.json", "rez/**", "Maya/**", "Houdini/**", "Nuke/**", "Standalone/**", "tools/**"]
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Build and compare only, change nothing"
+        type: boolean
+        default: false
+
+concurrency:
+  group: dcckit-release
+  cancel-in-progress: false
 
 jobs:
   release:
-    runs-on: [self-hosted, windows, tars-share]   # OPERATOR INPUT: RUNNER_LABEL (same share runner as tars-ops)
+    runs-on: [self-hosted, windows, tars-share]
     steps:
       - uses: actions/checkout@v4
-
-      - name: regenerate rez/ from the manifest (fail if stale)
-        shell: cmd
-        run: |
-          python bin/gen_rez_packages.py || exit /b 1
-          git diff --exit-code rez/ || (echo rez/ is stale -- run bin/gen_rez_packages.py and commit & exit /b 1)
-
-      - name: rez-release each package
+      - name: Release dcckit_* to the share
+        shell: powershell
         env:
-          REZ_CONFIG_FILE: ${{ vars.TARS_OPS_ROOT }}\config\rezconfig.py   # OPERATOR INPUT: tars-ops checkout on the runner
-        shell: cmd
-        # Each rez/<pkg> holds a package.py + _payload.txt; the shared _rezbuild.py stages
-        # the payload at build time. In production, scope to the packages changed in this push.
+          SHARE: ${{ vars.TARS_SHARE_LOCAL }}
+          DRY_RUN: ${{ inputs.dry_run }}
         run: |
-          for /d %%P in (rez\dcckit_*) do (
-            echo Releasing %%P
-            pushd %%P && rez release --skip-repo-errors || exit /b 1
-            popd
-          )
+          $a = @("-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "tools\release.ps1", "-Share", $env:SHARE)
+          if ($env:DRY_RUN -eq "true") { $a += "-DryRun" }
+          & powershell.exe @a
+          exit $LASTEXITCODE
