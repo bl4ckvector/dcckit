@@ -1,6 +1,6 @@
 """Shared rez build helper: stage a DCCKIT package's payload into its install.
 
-Each package.py has ``build_command = "python {root}/../_rezbuild.py"``; rez runs it
+Each package.py has ``build_command = ["python", "{root}/../_rezbuild.py"]``; rez runs it
 with REZ_BUILD_SOURCE_PATH (the package dir) and REZ_BUILD_INSTALL_PATH set. The
 package's _payload.txt lists source subpaths (relative to the DCCKIT repo root, two
 levels up from the package dir); each is copied into the install under its basename.
