@@ -14,8 +14,7 @@ from typing import Optional
 
 import maya.cmds as cmds
 import maya.OpenMayaUI as omui
-from shiboken2 import wrapInstance
-from PySide2 import QtWidgets, QtCore, QtGui
+from anim_pipeline.qt_compat import QtWidgets, QtCore, QtGui, wrapInstance
 
 from anim_pipeline.utils import animx_manifest as anim_manifest
 from anim_pipeline.tools import animx_curve_handler as anim_curve_handler

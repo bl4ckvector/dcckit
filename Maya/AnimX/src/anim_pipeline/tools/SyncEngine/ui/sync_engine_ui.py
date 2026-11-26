@@ -11,7 +11,7 @@ Usage:
 
 from __future__ import annotations
 
-from PySide2 import QtCore, QtGui, QtWidgets  # type: ignore
+from anim_pipeline.qt_compat import QtCore, QtGui, QtWidgets, event_global_pos, wrapInstance
 
 from anim_pipeline.tools.SyncEngine import sync_engine_logic
 
@@ -316,12 +316,12 @@ class SyncEngineWindow(QtWidgets.QWidget):
 
     def mousePressEvent(self, event):  # noqa: N802
         if event.button() == QtCore.Qt.LeftButton:
-            self._drag_pos = event.globalPos() - self.frameGeometry().topLeft()
+            self._drag_pos = event_global_pos(event) - self.frameGeometry().topLeft()
             event.accept()
 
     def mouseMoveEvent(self, event):  # noqa: N802
         if self._drag_pos and event.buttons() == QtCore.Qt.LeftButton:
-            self.move(event.globalPos() - self._drag_pos)
+            self.move(event_global_pos(event) - self._drag_pos)
             event.accept()
 
     def mouseReleaseEvent(self, event):  # noqa: N802
@@ -356,7 +356,6 @@ def show_sync_engine_window(parent=None):
 
     try:
         import maya.OpenMayaUI as omui  # type: ignore
-        from shiboken2 import wrapInstance  # type: ignore
 
         if parent is None:
             ptr = omui.MQtUtil.mainWindow()
