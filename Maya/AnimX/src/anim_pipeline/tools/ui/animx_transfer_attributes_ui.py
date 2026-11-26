@@ -10,8 +10,7 @@ from typing import Optional
 
 import maya.cmds as cmds
 import maya.OpenMayaUI as omui
-from shiboken2 import wrapInstance
-from PySide2 import QtWidgets, QtCore, QtGui
+from anim_pipeline.qt_compat import QtWidgets, QtCore, QtGui, wrapInstance
 
 from anim_pipeline.utils.animx_cleanup_utils import (
     transfer_custom_attributes,

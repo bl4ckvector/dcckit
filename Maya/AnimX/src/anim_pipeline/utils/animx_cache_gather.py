@@ -12,7 +12,7 @@
 import os
 from pathlib import Path
 
-from PySide2 import QtWidgets, QtCore, QtGui  # type: ignore
+from anim_pipeline.qt_compat import QtWidgets, QtCore, QtGui
 
 from anim_pipeline.utils.animx_cache_qc import (
     QC_FAIL,
