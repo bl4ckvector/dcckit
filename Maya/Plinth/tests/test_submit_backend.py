@@ -87,3 +87,16 @@ def test_tars_settings_override_config_and_rv(monkeypatch, tmp_path):
     assert submit.daily_for() == ["client"]
     monkeypatch.setenv("TARS_RV_BIN", str(tmp_path / "rv.exe"))
     assert submit.open_in_rv("m.mov") == "RV not found at %s" % (tmp_path / "rv.exe")
+
+
+def test_config_path_follows_the_pipeline(no_pipelines, monkeypatch):
+    monkeypatch.delenv("TARS_DAILY_CONFIG", raising=False)
+    assert submit._config_path() == submit.DAILY_CONFIG            # no TARS: METAL's
+    pb = _module("tars.dcc.maya.playblast", DAILY_CONFIG="Q:/TARS/data/daily_data.json")
+    dcc_maya = _module("tars.dcc.maya", playblast=pb)
+    for name, mod in (("tars", _module("tars")), ("tars.dcc", _module("tars.dcc", maya=dcc_maya)),
+                      ("tars.dcc.maya", dcc_maya), ("tars.dcc.maya.playblast", pb)):
+        monkeypatch.setitem(sys.modules, name, mod)
+    assert submit._config_path() == "Q:/TARS/data/daily_data.json"  # TARS: its data folder
+    monkeypatch.setenv("TARS_DAILY_CONFIG", "C:/local/daily_data.json")
+    assert submit._config_path() == "C:/local/daily_data.json"     # explicit copy wins

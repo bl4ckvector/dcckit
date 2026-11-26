@@ -67,7 +67,16 @@ def available() -> bool:
 
 
 def _config_path() -> str:
-    return os.environ.get("TARS_DAILY_CONFIG") or DAILY_CONFIG
+    """TARS_DAILY_CONFIG, else the TARS pipeline's daily_data.json
+    ({pipeline root}/data, Q:/TARS/data on the server), else METAL's."""
+    explicit = os.environ.get("TARS_DAILY_CONFIG")
+    if explicit:
+        return explicit
+    try:
+        from tars.dcc.maya import playblast  # type: ignore
+    except ImportError:
+        return DAILY_CONFIG
+    return playblast.DAILY_CONFIG
 
 
 def _config() -> dict:
