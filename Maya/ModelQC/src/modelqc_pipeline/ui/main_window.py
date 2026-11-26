@@ -41,8 +41,12 @@ from ..core import report as rep
 # Helpers
 # ---------------------------------------------------------------------------
 
-def _maya_main_window() -> QtWidgets.QWidget:
+def _maya_main_window():
+    """Maya's main window as a QWidget, or None when there is none (batch Maya,
+    mayapy, the farm)."""
     ptr = omui.MQtUtil.mainWindow()
+    if ptr is None:
+        return None
     return wrapInstance(int(ptr), QtWidgets.QWidget)
 
 
@@ -293,8 +297,11 @@ class _CategoryGroup(QtWidgets.QGroupBox):
 class ModelQCWindow(QtWidgets.QWidget):
     WINDOW_NAME = "ModelQCMainWindow"
 
-    def __init__(self, parent=_maya_main_window()):
-        super().__init__(parent)
+    def __init__(self, parent=None):
+        # Resolved here, not as a default argument: a default is evaluated when the
+        # class is defined, i.e. on import, and batch Maya has no main window -- so
+        # importing modelqc_pipeline at all (even just its runner) used to raise.
+        super().__init__(parent if parent is not None else _maya_main_window())
         self.setObjectName(self.WINDOW_NAME)
         self.setWindowTitle("ModelQC — Asset Quality Checker")
         self.setWindowFlags(
