@@ -40,14 +40,39 @@ def _load_metadata(metadata_path):
         return {}
 
 
-def _get_geometry_names(metadata_path_or_dict):
-    """Return geometry short names from DepartmentMetadata in a metadata.json."""
+#: Keys that mark an old flat modelling block (METAL get_modelling_section).
+_FLAT_MODEL_MARKERS = ("geometryNames", "hierarchy", "meshDetails", "totalVertexCount",
+                       "geometrySet", "renderGroup")
+
+
+def _get_modelling_section(metadata_path_or_dict):
+    """The modelling block of a record, nested or flat (METAL
+    model_metadata_extractor.get_modelling_section, MAYA-452).
+
+    Modelling now nests its keys under DepartmentMetadata["model"], as METAL and
+    TARS write them. Records written before that are flat, so both shapes are
+    read. A flat block is claimed only when it looks like modelling data.
+    """
     if isinstance(metadata_path_or_dict, dict):
-        dept = metadata_path_or_dict.get("DepartmentMetadata") or {}
+        data = metadata_path_or_dict
     else:
         data = _load_metadata(metadata_path_or_dict)
-        dept = data.get("DepartmentMetadata") or {}
-    return dept.get("geometryNames") or []
+    section = data.get("DepartmentMetadata")
+    if section is None:
+        section = data
+    if not isinstance(section, dict):
+        return {}
+    nested = section.get("model")
+    if isinstance(nested, dict):
+        return nested
+    if any(k in section for k in _FLAT_MODEL_MARKERS):
+        return section
+    return {}
+
+
+def _get_geometry_names(metadata_path_or_dict):
+    """Return geometry short names from the modelling block of a metadata.json."""
+    return _get_modelling_section(metadata_path_or_dict).get("geometryNames") or []
 
 
 # ---------------------------------------------------------------------------
