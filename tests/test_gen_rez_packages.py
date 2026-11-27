@@ -74,7 +74,9 @@ def test_render_package_is_valid_python_with_the_key_fields():
     assert ns["name"] == "dcckit_rigx"
     assert ns["version"] == "2.2.0"
     assert ns["requires"] == ["dcckit_common_utils", "maya"]
-    assert ns["build_command"] == "python {root}/../_rezbuild.py"
+    # List form (argv) since fix/rez-build-command-spaces: a path with spaces is
+    # never word-split.
+    assert ns["build_command"] == ["python", "{root}/../_rezbuild.py"]
     assert callable(ns["commands"])
 
 
@@ -94,3 +96,24 @@ def test_real_manifest_generates_every_tool():
     # 10 Maya + 5 Houdini + 2 Nuke + 8 Standalone + 1 core
     assert len(names) == 26
     assert "dcckit_rigx" in names and "dcckit_textureconverter" in names
+
+
+# --- tool commands (TARS parity TEXTURES-119) --------------------------------
+
+def test_a_tool_with_a_command_gets_a_rez_alias():
+    spec = {"version": "1.0.0", "dcc": "Standalone", "src_path": "Standalone/Tool",
+            "command": {"name": "tool", "entry": "app.py"}}
+    assert g.alias_lines(spec, "Tool") == ['alias("tool", "python {root}/Tool/app.py")']
+    assert g.alias_lines({"dcc": "Standalone"}, "Tool") == []
+
+
+def test_textureconverter_package_runs_as_textureconverter():
+    import json
+    repo = Path(__file__).resolve().parents[1]
+    manifest = json.loads((repo / "version_manifest.json").read_text(encoding="utf-8"))
+    packages = {name: commands for name, _v, _r, commands, _p in g.iter_packages(manifest)}
+    assert 'alias("textureconverter", "python {root}/TextureConverter/app.py")' \
+        in packages["dcckit_textureconverter"]
+    # Every other package is unchanged: no alias.
+    assert all(not any(line.startswith("alias(") for line in commands)
+               for name, commands in packages.items() if name != "dcckit_textureconverter")

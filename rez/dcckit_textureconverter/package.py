@@ -14,3 +14,4 @@ build_command = ["python", "{root}/../_rezbuild.py"]
 
 def commands():
     env.PYTHONPATH.append("{root}/TextureConverter")
+    alias("textureconverter", "python {root}/TextureConverter/app.py")

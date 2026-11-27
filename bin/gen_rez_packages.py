@@ -72,6 +72,16 @@ def commands_lines(key: str, dcc: str, base: str, is_core: bool) -> List[str]:
     return ['env.PYTHONPATH.append("{root}/%s")' % base]
 
 
+def alias_lines(spec: Dict, base: str) -> List[str]:
+    """A rez ``alias`` for a tool that is run as a program: the manifest's optional
+    ``"command": {"name": ..., "entry": ...}`` (for example TextureConverter, which
+    METAL launched as ``conv``). Tools without it get no alias."""
+    command = spec.get("command")
+    if not command:
+        return []
+    return ['alias("%s", "python {root}/%s/%s")' % (command["name"], base, command["entry"])]
+
+
 def render_package(name: str, version: str, requires: List[str],
                    commands: List[str]) -> str:
     """Render a rez ``package.py``."""
@@ -100,7 +110,7 @@ def iter_packages(manifest: Dict) -> Iterator[Tuple[str, str, List[str], List[st
         base = sub.rsplit("/", 1)[-1]
         yield (pkg_name(key), str(spec.get("version", "0.0.0")),
                list(_REQUIRES.get(dcc, ["python"])),
-               commands_lines(key, dcc, base, is_core=False),
+               commands_lines(key, dcc, base, is_core=False) + alias_lines(spec, base),
                [sub])
 
     core = manifest.get("shared", {}).get("common_utils")
