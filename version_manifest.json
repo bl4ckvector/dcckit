@@ -96,7 +96,8 @@
     "HeadlessLauncher": {"version": "1.0.0", "dcc": "Standalone", "folder": "Headless Launcher", "src_path": "Standalone/Headless Launcher"},
     "SequenceRender":   {"version": "0.5.0", "dcc": "Standalone", "src_path": "Standalone/SequenceRender"},
     "StorageManager":   {"version": "1.0.0", "dcc": "Standalone", "src_path": "Standalone/StorageManager"},
-    "TextureConverter": {"version": "1.1.0", "dcc": "Standalone", "src_path": "Standalone/TextureConverter"}
+    "TextureConverter": {"version": "1.1.0", "dcc": "Standalone", "src_path": "Standalone/TextureConverter",
+                         "command": {"name": "textureconverter", "entry": "app.py"}}
   },
 
   "shared": {

@@ -15,7 +15,9 @@ REM %TEXTURECONVERTER_PATH% for dev checkouts, e.g.
 REM     set TEXTURECONVERTER_PATH=D:\ZBU_DEV\PIPELINETOOLS\Standalone\TextureConverter
 REM =====================================================================
 setlocal
+REM TARS: the DCCKIT install (TARS_DCCKIT_ROOT) wins over the old METAL share path.
 set TOOL=Q:\METAL\tools\PIPELINETOOLS\Standalone\TextureConverter
+if not "%TARS_DCCKIT_ROOT%"=="" set TOOL=%TARS_DCCKIT_ROOT%\Standalone\TextureConverter
 if not "%TEXTURECONVERTER_PATH%"=="" set TOOL=%TEXTURECONVERTER_PATH%
 
 if not exist "%TOOL%\run_ui.bat" (
